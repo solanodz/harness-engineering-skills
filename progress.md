@@ -3,7 +3,7 @@
 ## Current State
 
 **Last Updated:** 2026-12-17
-**Active Feature:** none — feat-007 to feat-013 done, not committed or released. Next: release 2.0.0 (needs the maintainer's OK)
+**Active Feature:** none — feat-007 to feat-013 done, not committed or released. 2.0.0 bumped for release
 
 ### What's Done
 
