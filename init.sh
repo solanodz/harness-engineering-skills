@@ -10,8 +10,8 @@ echo ""
 # --- Toolchain ---
 echo "=== toolchain: Node.js ==="
 node_major=$(node -p "process.versions.node.split('.')[0]")
-if [ "$node_major" -lt 18 ]; then
-  echo "FAIL Node $(node --version) — need Node 18+"
+if [ "$node_major" -lt 22 ]; then
+  echo "FAIL Node $(node --version) — need Node 22+ to run the tests (the CLI itself runs on 18+)"
   exit 1
 fi
 echo "Node $(node --version)"
@@ -32,6 +32,18 @@ if [ "$violations" -gt 0 ]; then
 fi
 echo "All SKILL.md files within limit"
 
+# Only the skill's own folder is installed, so anything outside it is a dead link for users.
+echo "=== lint: skills are self-contained ==="
+if grep -nE '\]\(\.\./|node scripts/' skills/*/SKILL.md; then
+  echo "FAIL the lines above point outside the skill folder. Inline the content or use: npx harness-skills"
+  exit 1
+fi
+echo "All skills are self-contained"
+
+# --- Tests ---
+echo "=== tests ==="
+node --test "test/*.test.mjs"
+
 # --- Smoke: CLI ---
 echo "=== smoke: CLI help ==="
 node scripts/cli.mjs help > /dev/null
@@ -49,6 +61,12 @@ test -f "$TMP/skills/harness-scaffold/SKILL.md"
 test -f "$TMP/skills/harness-verification/SKILL.md"
 test -f "$TMP/skills/harness-environment/SKILL.md"
 test -f "$TMP/skills/harness-repo-knowledge/SKILL.md"
+test -f "$TMP/skills/harness-state/.harness-skills.json"
+
+echo "=== integration: update and status ==="
+node scripts/cli.mjs update --dest "$TMP/skills" > /dev/null
+node scripts/cli.mjs status --json --dest "$TMP/skills" > "$TMP/status.json"
+node -e "const s=require('$TMP/status.json'); if (!s.destinations[0].skills.every((x) => x.state === 'up to date')) { console.error('FAIL not every skill up to date after update'); process.exit(1); }"
 
 echo "=== integration: multi-IDE project install ==="
 mkdir -p "$TMP/project" && cd "$TMP/project"
@@ -58,9 +76,10 @@ test -f .claude/skills/harness-scaffold/SKILL.md
 test -f .agents/skills/harness-scaffold/SKILL.md
 cd "$ROOT"
 
-echo "=== integration: create and validate harness in temp dir ==="
-node scripts/cli.mjs create --target "$TMP/harness-project"
-node scripts/cli.mjs validate --target "$TMP/harness-project" --min-score 70
+echo "=== integration: create, then validate and run the check ==="
+cp -R test/fixtures/node-app "$TMP/node-app"
+node scripts/cli.mjs create --target "$TMP/node-app" > /dev/null
+node scripts/cli.mjs validate --target "$TMP/node-app" --run --min-score 100
 
 # --- Self: this repo must pass audit ---
 echo "=== validate: this repo harness (min 70) ==="

@@ -33,7 +33,7 @@ This repository ships:
 
 - CLI scripts (`scripts/`)
 - Agent skill files (`skills/`)
-- Templates and references
+- Templates that `create` copies into a project (`templates/`)
 
 Reports about misconfiguration in **consumer projects** (how skills are invoked, IDE settings, or project harness files) are out of scope unless they stem from a defect in this package.
 

@@ -9,9 +9,9 @@ Modular skills based on [Learn Harness Engineering](https://walkinglabs.github.i
 ## Structure
 
 - `skills/` — one skill per harness subsystem
-- `templates/` — copy-ready harness templates
+- `templates/` — the three files `create` copies into a project
 - `scripts/` — create-harness, validate-harness, CLI (`install`, `uninstall`, `create`, `validate`)
-- `references/course/` — reference patterns from the original course
+- `test/` — `node --test` suites and the fixture projects they check (not published)
 - Repo map: `docs/REPO_MAP.md` (read before exploring)
 
 ## Environment
@@ -90,7 +90,8 @@ Agents **cannot** mark a feature `done` until documented commands ran, passed, a
 | Smoke | `node scripts/cli.mjs list` | Skill catalog readable |
 | Integration | `node scripts/cli.mjs install --dest /tmp/...` | Skills copy correctly |
 | Integration | `node scripts/cli.mjs create --target /tmp/...` | Harness scaffold works |
-| Validate | `node scripts/validate-harness.mjs --target . --min-score 70` | Five-subsystem score |
+| Tests | `node --test "test/*.test.mjs"` | CLI behavior on fixture projects in `test/fixtures/` |
+| Validate | `node scripts/validate-harness.mjs --target . --min-score 70` | Named commands and paths exist, check command is real |
 | Package | `npm pack --dry-run` | npm publish contents |
 | Full | `./init.sh` | All of the above |
 
@@ -117,6 +118,7 @@ Implement → Run ./init.sh → Pass?
 
 - Keep each SKILL.md under 500 lines
 - Write skill descriptions in third person with clear triggers
+- Keep each skill self-contained: only its own folder is installed, so link to nothing outside it and call the CLI as `npx harness-skills`
 - **All content is written in English**
 - Attribute to walkinglabs/learn-harness-engineering (MIT)
 

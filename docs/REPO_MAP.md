@@ -9,16 +9,18 @@ npm package `harness-skills`: agent skills + CLI for Cursor, Claude Code, and Co
 | If you need… | Open |
 |--------------|------|
 | CLI entry | `scripts/cli.mjs` |
-| Install / uninstall | `scripts/lib/install-skills.mjs`, `prompt-install.mjs`, `uninstall-skills.mjs` |
+| Install / update / status / uninstall | `scripts/lib/install-skills.mjs`, `prompt-install.mjs`, `uninstall-skills.mjs` |
 | IDE paths | `scripts/lib/ide-targets.mjs` |
-| Skill catalog labels | `scripts/lib/skill-catalog.mjs` |
-| Create / validate harness | `scripts/lib/run-create-harness.mjs`, `harness-utils.mjs` |
+| Skill labels and groups (summaries come from each `SKILL.md`) | `scripts/lib/skill-catalog.mjs` |
+| Create harness | `scripts/lib/run-create-harness.mjs`, `harness-utils.mjs` |
+| Validate checks and report | `scripts/lib/assess-harness.mjs` |
+| Tests and fixture projects | `test/*.test.mjs`, `test/fixtures/` |
 | Skill body | `skills/<name>/SKILL.md` |
-| Copy-ready templates | `templates/` |
-| Course patterns | `references/course/` |
+| Templates `create` copies | `templates/` |
 | CI / publish | `.github/workflows/ci.yml`, `publish-npm.yml` |
 | Agent rules | `AGENTS.md` |
 | Feature state | `feature_list.json`, `progress.md` |
+| Specs for planned fixes | `docs/specs/` |
 
 ## Do not touch (unless the feature says so)
 

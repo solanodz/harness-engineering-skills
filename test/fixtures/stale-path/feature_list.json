@@ -1,0 +1,1 @@
+{ "features": [{ "id": "f1", "name": "Adjust stock", "description": "Add and remove units", "dependencies": [], "status": "done" }] }

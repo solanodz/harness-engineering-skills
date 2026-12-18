@@ -57,8 +57,10 @@ jobs:
       - name: Smoke test before publish
         if: steps.check.outputs.should_publish == 'true'
         run: |
+          node --test "test/*.test.mjs"
+          cp -R test/fixtures/node-app /tmp/harness-publish
           node scripts/cli.mjs create --target /tmp/harness-publish
-          node scripts/cli.mjs validate --target /tmp/harness-publish --min-score 70
+          node scripts/cli.mjs validate --target /tmp/harness-publish --run --min-score 100
 
       - name: Publish to npm
         if: steps.check.outputs.should_publish == 'true'
@@ -90,6 +92,7 @@ jobs:
 
             ```bash
             npx harness-skills@${{ steps.check.outputs.local }} install
+            npx harness-skills@${{ steps.check.outputs.local }} update   # if you installed an earlier version
             npx harness-skills@${{ steps.check.outputs.local }} create --target .
             npx harness-skills@${{ steps.check.outputs.local }} validate --target .
             ```

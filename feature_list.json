@@ -100,6 +100,118 @@
           "output_summary": "skill + template + docs/REPO_MAP.md; list shows Repo map; validate 100/100"
         }
       ]
+    },
+    {
+      "id": "feat-007",
+      "name": "harness-state loads on its own",
+      "description": "Description triggers while work is being left pending; one notes file, written once at the end",
+      "dependencies": [],
+      "status": "done",
+      "verification": ["./init.sh"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh"],
+          "result": "pass",
+          "output_summary": "Sonnet 5.5, 3 runs per case. Installed and not named: used 3/3 (2 via the Skill tool, 1 by reading SKILL.md), clean clone finished the pending items 3/3, second session about 52s and $0.21 (previous version named: 95s, $0.37). Other task 3/3, small task 0/3 loads."
+        }
+      ]
+    },
+    {
+      "id": "feat-008",
+      "name": "Self-contained skills with clear triggers",
+      "description": "Rewrite the other 12 skills: no links outside the skill folder, one recognizable trigger each, only steps that change what the agent does",
+      "dependencies": ["feat-007"],
+      "status": "done",
+      "verification": ["./init.sh"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh"],
+          "result": "pass",
+          "output_summary": "27 dead links removed and linted. Sonnet 5.5, skills not named: matching skill used 9/12 (1.9.0: 3/12); harness-e2e 3/3 after a description fix, each adding a test on the real server; harness-state still 3/3. Results on most small cases equal to 1.9.0."
+        }
+      ]
+    },
+    {
+      "id": "feat-009",
+      "name": "validate reports facts",
+      "description": "Replace the keyword score with checks a person can confirm by opening one file. Spec: docs/specs/01-validate.md",
+      "dependencies": [],
+      "status": "done",
+      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "result": "pass",
+          "output_summary": "18/18 tests pass; each failed against the old score first. created-empty 49 (was 100), stale-path 91 naming src/inventory/adjust.js, minimal 100 with no tracking files, empty folder 0, this repo 100. Read-only run on 32 local projects: 4 false alarms and 2 missed check commands found, each turned into a test and fixed; after that only truly missing paths are reported. Publish smoke validates a copy of test/fixtures/minimal with --run."
+        }
+      ]
+    },
+    {
+      "id": "feat-010",
+      "name": "create writes only true things",
+      "description": "No example features, no placeholder text, no init.sh that cannot fail. Spec: docs/specs/02-create.md",
+      "dependencies": ["feat-009"],
+      "status": "done",
+      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "result": "pass",
+          "output_summary": "31/31 tests pass; the 9 new create cases that describe changed behavior failed first. Empty folder and npm's placeholder test: exit 1, zero files. node-app copy: AGENTS.md (9 lines) + init.sh, init.sh passes, fails with the code broken, validate --run 100; with --tracking also 100. Copies of 9 local projects: Python without tests no longer gets a pytest init.sh that can never pass. init.sh and the publish smoke now run create on test/fixtures/node-app."
+        }
+      ]
+    },
+    {
+      "id": "feat-011",
+      "name": "Update installed skills",
+      "description": "Version stamp per installed skill, update and status commands, install says when skills are older. Spec: docs/specs/03-update.md",
+      "dependencies": [],
+      "status": "done",
+      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "result": "pass",
+          "output_summary": "41/41 tests pass; the 9 new update cases that describe changed behavior failed first. install stamps each skill (version + hash) and, when it keeps an older one, prints \"N skills are older than this version. Run: npx harness-skills@latest update\". update replaces older and unstamped skills, keeps locally edited ones unless --force, adds none, removes stale files. status lists up to date / older / edited locally / not installed, with --json. On a copy of the 13 skills installed from 1.9.0 in ~/.claude/skills: 13 older, then 13 up to date and identical to skills/. init.sh checks a stamp and runs update + status."
+        }
+      ]
+    },
+    {
+      "id": "feat-012",
+      "name": "Remove unused files",
+      "description": "Delete the broken benchmark script, unused templates and course references from the repo and the package. Spec: docs/specs/04-unused-files.md",
+      "dependencies": ["feat-010"],
+      "status": "done",
+      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "result": "pass",
+          "output_summary": "45/45 tests pass; the 4 package tests failed first. Removed 2 scripts, 10 templates, the 7 course notes and an unused copy helper; \"references\" dropped from package.json files. npm pack: 34 files and 122.4 kB unpacked (was 52 files, 154.8 kB at 1.9.0). Every script answers --help, including cli.mjs, which exited 1 before."
+        }
+      ]
+    },
+    {
+      "id": "feat-013",
+      "name": "README and catalog match the skills",
+      "description": "Catalog hints read from SKILL.md, README rewritten around requests that load skills on their own. Spec: docs/specs/05-readme-catalog.md",
+      "dependencies": ["feat-009", "feat-010", "feat-011", "feat-012"],
+      "status": "done",
+      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "evidence": [
+        {
+          "date": "2026-12-17",
+          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "result": "pass",
+          "output_summary": "51/51 tests pass; 3 of the 6 docs tests failed first (list summaries, catalog hints, \"Use harness-\" phrasing). list and the install picker show the first sentence of each SKILL.md description. README rewritten: request-to-skill table, tested results with what each is compared against, skills that did not change results, update/status/create --tracking/validate --run. Every README number checked by hand against feat-007/feat-008 evidence."
+        }
+      ]
     }
   ]
 }

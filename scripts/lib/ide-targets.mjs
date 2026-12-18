@@ -9,21 +9,21 @@ export const IDE_TARGETS = {
     label: 'Cursor',
     globalDir: () => path.join(os.homedir(), '.cursor', 'skills'),
     projectDir: (cwd = process.cwd()) => path.join(cwd, '.cursor', 'skills'),
-    invokeHint: 'Say "Use harness-scaffold …" in Agent chat'
+    invokeHint: 'Skills load on their own when a request matches'
   },
   claude: {
     id: 'claude',
     label: 'Claude Code',
     globalDir: () => path.join(os.homedir(), '.claude', 'skills'),
     projectDir: (cwd = process.cwd()) => path.join(cwd, '.claude', 'skills'),
-    invokeHint: 'Type /harness-scaffold or ask Claude to use harness-scaffold'
+    invokeHint: 'Skills load on their own; /harness-scaffold also works'
   },
   codex: {
     id: 'codex',
     label: 'Codex',
     globalDir: () => path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'skills'),
     projectDir: (cwd = process.cwd()) => path.join(cwd, '.agents', 'skills'),
-    invokeHint: 'Ask Codex to use harness-scaffold or /use harness-scaffold'
+    invokeHint: 'Skills load on their own when a request matches'
   }
 };
 
@@ -51,7 +51,7 @@ export function resolveInstallDestinations({ ides, project, cwd = process.cwd(),
       ide: 'custom',
       label: 'Custom',
       path: path.resolve(dest),
-      invokeHint: 'Ask your agent to use harness-… skills'
+      invokeHint: 'Skills load on their own when a request matches'
     }];
   }
 
