@@ -3,8 +3,8 @@
 ## Current Objective
 
 - Goal: release 2.0.0 — rewritten skills (feat-007, feat-008) and the five CLI fixes in `docs/specs/` (feat-009 to feat-013)
-- Current status: all built and verified locally; not committed, not versioned, not published
-- Branch / commit: `master`, uncommitted
+- Current status: merged in PR #19; version bumped to 2.0.0 for publishing
+- Branch / commit: `release/2.0.0`
 
 ## Completed This Session
 
@@ -32,7 +32,6 @@
 
 ## Blockers / Risks
 
-- The version is still 1.9.0 in `package.json`; `update` prints `→ 1.9.0` until it is bumped
 - Untested: Cursor, Codex, models other than Sonnet 5.5, large repos
 
 ## Next Session Startup
@@ -43,4 +42,4 @@
 
 ## Recommended Next Step
 
-- With the maintainer's OK: commit, bump to 2.0.0, publish, and say "run `npx harness-skills@latest update`" in the release notes
+- After the publish workflow runs: check `npm view harness-skills version` says 2.0.0, and write a GitHub release telling users to run `npx harness-skills@latest update`
