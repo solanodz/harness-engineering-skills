@@ -6,6 +6,8 @@ on:
       - master
   workflow_dispatch:
 
+# Publishing uses npm trusted publishing (OIDC): no npm token is stored in this repo.
+# id-token: write lets the job prove to npm that it runs from this workflow.
 permissions:
   contents: write
   id-token: write
@@ -19,7 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: Update npm
+        run: npm install -g npm@latest && npm --version
 
       - name: Read package metadata
         id: package
@@ -29,8 +34,6 @@ jobs:
 
       - name: Check if version is already published
         id: check
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           LOCAL_VERSION="${{ steps.package.outputs.version }}"
           PACKAGE_NAME="${{ steps.package.outputs.name }}"
@@ -64,21 +67,7 @@ jobs:
 
       - name: Publish to npm
         if: steps.check.outputs.should_publish == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
-
-      - name: Deprecate legacy package name
-        if: steps.check.outputs.should_publish == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if npm view harness-engineering-skills version >/dev/null 2>&1; then
-            npm deprecate harness-engineering-skills "Renamed to harness-skills. Use: npx harness-skills install" || true
-            echo "Deprecated harness-engineering-skills → harness-skills"
-          else
-            echo "Legacy package harness-engineering-skills not found; skipping deprecate."
-          fi
 
       - name: Create GitHub release
         if: steps.check.outputs.should_publish == 'true' && steps.check.outputs.tag_exists == 'false'

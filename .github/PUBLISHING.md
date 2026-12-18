@@ -10,22 +10,27 @@ The npm package is **`harness-skills`**.
 npx harness-skills install
 ```
 
-The legacy name `harness-engineering-skills` still works for older installs. After publishing `harness-skills`, deprecate the old name once:
-
-```bash
-npm deprecate harness-engineering-skills "Renamed to harness-skills. Use: npx harness-skills install"
-```
+The legacy name `harness-engineering-skills` still works for older installs. It is already deprecated on npm, pointing to `harness-skills`.
 
 The name `harness-engineering` is owned by another project on npm and cannot be used.
 
-## One-time setup
+## One-time setup: trusted publishing
 
-1. Create an npm account and ensure you can publish `harness-skills`.
-2. Create an npm **Automation** token at https://www.npmjs.com/settings/~your-user/tokens
-3. Add it to GitHub repo secrets as `NPM_TOKEN`:
-   - Repository → Settings → Secrets and variables → Actions → New repository secret
+The workflow publishes with npm trusted publishing (OIDC), so no npm token is stored and none expires. On npmjs.com, open the `harness-skills` package → **Settings** → **Trusted Publisher** → **GitHub Actions**, and enter:
 
-No extra secret is needed for GitHub Releases — the workflow uses the built-in `GITHUB_TOKEN`.
+| Field | Value |
+|-------|-------|
+| Organization or user | `solanodz` |
+| Repository | `harness-engineering-skills` |
+| Workflow filename | `publish-npm.yml` |
+| Environment name | leave empty |
+| Allowed actions | include `npm publish` |
+
+Requirements, handled in the workflow: npm 11.5.1+ (it runs `npm install -g npm@latest`), Node 22.14+, and `id-token: write`.
+
+GitHub Releases use the built-in `GITHUB_TOKEN`. Once a publish works this way, the old `NPM_TOKEN` secret can be deleted, and on npmjs.com the package can be set to disallow token publishing.
+
+If a publish fails with `E404 Not Found - PUT`, npm rejected the credentials: check the trusted publisher fields above match the repository and workflow file exactly.
 
 ## Release flow
 
