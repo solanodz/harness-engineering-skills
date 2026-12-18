@@ -26,7 +26,7 @@ The workflow publishes with npm trusted publishing (OIDC), so no npm token is st
 | Environment name | leave empty |
 | Allowed actions | include `npm publish` |
 
-Requirements, handled in the workflow: npm 11.5.1+ (it runs `npm install -g npm@latest`), Node 22.14+, and `id-token: write`.
+Requirements, handled in the workflow: npm 11.5.1+ (it runs `npm install -g npm@11`), Node 22.14+, and `id-token: write`.
 
 GitHub Releases use the built-in `GITHUB_TOKEN`. Once a publish works this way, the old `NPM_TOKEN` secret can be deleted, and on npmjs.com the package can be set to disallow token publishing.
 

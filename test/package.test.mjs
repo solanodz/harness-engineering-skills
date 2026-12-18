@@ -54,7 +54,9 @@ test('every script answers --help', () => {
 });
 
 test('the npm package has no removed files and stays small', () => {
-  const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  const output = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  // npm 10 and 11 print a list; npm 12 prints an object keyed by package name.
+  const [pack] = Array.isArray(output) ? output : Object.values(output);
   const paths = pack.files.map((file) => file.path);
   assert.ok(!paths.some((file) => file.startsWith('references/')), paths.join('\n'));
   for (const removed of REMOVED) assert.ok(!paths.some((file) => file.startsWith(removed)), removed);
