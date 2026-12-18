@@ -62,6 +62,8 @@ Or set the same in **GitHub → Settings → General** (description) and **Topic
 ## Verify after publish
 
 ```bash
-npx harness-skills@latest install
-npx harness-skills@latest list
+npx harness-skills@latest update
+npx harness-skills@latest status
 ```
+
+`install` keeps skills that are already there, so after a release it changes nothing for people who installed before. Tell them to run `update` in the release notes.

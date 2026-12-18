@@ -1,122 +1,40 @@
 ---
 name: harness-diagnose
 description: >-
-  When the agent keeps failing, attribute the failure to a harness layer and
-  fix the environment before swapping models. Use for repeated failures,
-  verification gaps, or Lesson 01 diagnostic loops.
+  Finds why an agent keeps failing in a repo and changes the repo so it stops.
+  Use when the same task or error has failed twice, or the user says agents
+  keep making the same mistake.
 ---
 
 # Harness Diagnose
 
-## What this does for you
+A repeated mistake usually means the repo allows it or hides something. Fix that before rewording the prompt or changing the model.
 
-- **Fix harness first** — don't reach for a bigger model until you know the layer
-- **Named failure modes** — task spec, context, environment, verification, state
-- **Measurable gap** — track when the agent says "done" vs what actually passes
+## Steps
 
-Strong models still fail in bad harnesses (Lesson 01). `harness-audit` scores overall health (0–100). This skill diagnoses **one concrete failure** and prescribes the smallest harness fix.
+1. **Get the evidence**: what was asked, what the agent did, and the exact error or wrong result. Check the git history, logs and the files involved. If the failure can be reproduced, reproduce it.
+2. **Name one cause**, the first that explains the evidence:
 
-## Diagnostic rule
+   | Cause | Sign | Typical fix |
+   |---|---|---|
+   | Request | It built something else | Write down the expected result as an example |
+   | Knowledge | It broke a rule or used a place it could not know about | Make the wrong way fail, or write the rule where it will be read |
+   | Environment | Installing, starting or testing fails | Repair the setup (`harness-environment`) |
+   | Checks | It said done and it was not | A check that fails on this mistake (`harness-verification`) |
+   | Memory | A new session started from zero | Notes in the repo (`harness-state`) |
 
-When something fails:
+3. **Make the smallest lasting fix.** Prefer them in this order:
+   1. Make the mistake impossible: remove the duplicate, generate the file, restrict the path.
+   2. Make it fail loudly: a test, lint rule or script in the normal check command, with a message that says what to do instead.
+   3. Write one line in `AGENTS.md`, when neither of the above is practical.
+4. **Prove it.** Make the same mistake on purpose and confirm it is now blocked or reported. Then undo it.
 
-1. **Do not** change the model first
-2. **Do** attribute the failure to one primary layer
-3. **Do** fix that layer and re-run the same task
-4. **Do** log the outcome — build a failure register over time
+After two fixes that do not hold, stop and show the user the evidence instead of trying a third.
 
-## Five diagnostic layers
+## Report
 
-Map every failure to exactly one primary layer (secondary layers optional):
-
-| Layer | Symptom | Harness fix |
-|-------|---------|-------------|
-| **Task spec** | Agent built the wrong thing | Narrow feature_list entry, sprint contract, observable `user_visible_behavior` |
-| **Context** | Agent violated "everyone knows" rules or edited the wrong folder | `AGENTS.md`, `docs/REPO_MAP.md` — see `harness-instructions` and `harness-repo-knowledge` |
-| **Environment** | `pip install` / build / version hell | `init.sh`, lockfiles, `.env.example` — see `harness-environment` |
-| **Verification** | Agent said done; tests never ran or only unit tests | `./init.sh`, Definition of Done, `harness-verification`, `harness-e2e` |
-| **State** | Next session re-discovered everything | `progress.md`, handoff, feature_list evidence — see `harness-state` |
-
-If the same layer fails twice in a row, that layer is your **bottleneck** — invest there before anywhere else.
-
-## Diagnostic loop
-
-```
-Run task → Failure observed
-  → Classify layer (one primary)
-  → Apply smallest harness patch for that layer
-  → Re-run SAME task (same model, same prompt class)
-  → Pass? Log and continue : iterate (max 3 rounds before escalating)
-```
-
-## Verification gap measurement
-
-Track across 5–10 tasks:
-
-| Task | Agent claimed done? | Independent check passed? | Gap? |
-|------|---------------------|---------------------------|------|
-| … | yes/no | yes/no | yes/no |
-
-**Verification gap** = claimed done but check failed. High gap → prioritize `harness-verification` + `harness-evaluator`, not model upgrades.
-
-## Failure report template
-
-```markdown
-## Failure diagnosis: [task name]
-
-**Observed:** [what actually broke]
-**Agent claimed:** [what the agent said]
-**Primary layer:** task spec | context | environment | verification | state
-**Evidence:** [command output, log snippet, screenshot path]
-
-**Harness patch applied:**
-- [ ] File/command changed
-- [ ] Re-run result: pass / fail
-
-**Next if still failing:** [second-layer hypothesis]
-```
-
-Template: [templates/failure-diagnosis.md](../../templates/failure-diagnosis.md)
-
-## Quick attribution guide
-
-| If you hear… | Likely layer |
-|--------------|--------------|
-| "That's not what I asked for" | Task spec |
-| "It used the wrong pattern/version" | Context |
-| "Tests won't run / deps broken" | Environment |
-| "It said done but nothing works" | Verification |
-| "New session had no idea where we were" | State |
-
-## Ablation (optional, Lesson 02)
-
-To quantify a layer's marginal value on **your** project:
-
-1. Fix model + task
-2. Remove **one** subsystem (e.g. delete `AGENTS.md`, skip `init.sh`)
-3. Measure success drop
-4. Combine with failure logs — largest drop suggests highest ROI fix
-
-Do not treat ablation alone as bottleneck proof; use it with real failure attribution.
-
-## Anti-patterns
-
-- "Let's try GPT/Claude/Opus instead" before checking verification commands
-- Adding 20 lines to `AGENTS.md` for every failure without classifying layer
-- Diagnosing "the model is bad" when `init.sh` fails on fresh checkout
-- Fixing state when the real issue was no Definition of Done
-
-## Related skills
-
-- `harness-audit` — score all five subsystems (0–100)
-- `harness-verification` — close verification-layer gaps
-- `harness-evaluator` — close confidence-calibration gaps
-- `harness-environment` — toolchain, env vars, services, init.sh health
-- `harness-repo-knowledge` — repo map so agents find the right files
-- `harness-scaffold` — bootstrap missing harness artifacts
+The cause, the evidence for it, what changed, and what happened when the mistake was repeated. If the cause is a guess, say so.
 
 ## Course reference
 
-- Lesson 01: Why capable agents still fail
-- Lesson 02: Ablation and five subsystems
-- Project 01: Prompt-only vs rules-first experiment
+Based on [Learn Harness Engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), Lesson 01: why capable agents still fail.

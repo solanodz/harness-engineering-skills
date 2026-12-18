@@ -1,139 +1,47 @@
 ---
 name: harness-lifecycle
 description: >-
-  Clean start and handoff every session — init.sh, progress updates, and a
-  restart path. Use when sessions feel chaotic, the next agent can't pick up,
-  or init.sh / handoff files need design.
+  Starts and closes a work session with the repo in a known state. Use when the
+  user wraps up for the day or asks to leave the repo ready, when a session
+  starts on top of failing checks or someone's uncommitted changes, or when
+  init.sh needs to be written.
 ---
 
 # Harness Lifecycle
 
-## What this does for you
+The next session should be able to trust what it finds.
 
-- **Every session starts the same way** — read state, run `init.sh`, pick one feature
-- **Every session ends cleanly** — progress updated, safe to commit, easy to resume
-- **No "where were we?"** — handoff captures blockers, files, and next step
+## Starting on top of something unclear
 
-Initialization needs its own phase (Lesson 06). Every session must leave clean state (Lesson 12).
+1. Look at `git status`, the last commits and any notes (`progress.md`, `TODO.md`).
+2. Run the project's checks before editing.
+3. If there are changes you did not make or checks that already fail, tell the user what you found. Keep those changes: do not discard, stash or commit them without their agreement.
 
-## Full session cycle
+## Closing
 
-```
-START
-  1. Read AGENTS.md / CLAUDE.md
-  2. Run ./init.sh (install + verify + health check)
-  3. Read progress.md (what happened last time)
-  4. Read feature_list.json (what is next)
-  5. git log --oneline -5
+1. **Run the checks.** Fix what this session broke. If something stays broken, record what fails, since when, and what is known about the cause.
+2. **Review every changed and untracked file.** Remove your own debug output and temporary files. If you are not sure who made a file, ask and leave it.
+3. **Write down what is pending** in the repo: follow `harness-state` if it is available, otherwise list it in `progress.md` in the user's own words.
+4. **Commit** only if the user asked for it or the project's rules say so. Otherwise say what is uncommitted and suggest a message.
+5. **Stop what you started**: servers, watchers, containers.
 
-SELECT
-  6. Pick ONE unfinished feature
-  7. status → in_progress
-
-EXECUTE
-  8. Implement
-  9. Verify (tests, lint, type-check)
-  10. If fail → fix → re-verify
-  11. If pass → record evidence
-
-WRAP UP
-  12. Update progress.md
-  13. Update feature_list.json
-  14. Document risks/blockers
-  15. Commit (only if safe to resume)
-  16. Leave a clean restart path
-```
+Report in a few lines: what works, what does not, what is pending, what is uncommitted.
 
 ## init.sh
 
-Separate initialization phase from feature work:
+One command that answers "is this repo healthy?". Use the project's existing one if there is one.
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT_DIR"
-
-echo "==> Syncing dependencies"
-npm install  # adapt to project package manager
-
-echo "==> Running baseline verification"
-npm test     # adapt commands
-
-echo "==> Startup: npm run dev"
-echo "Set RUN_START_COMMAND=1 to launch directly."
+cd "$(dirname "$0")"
+npm ci
+npm test
+echo "Ready. Start the app with: npm run dev"
 ```
 
-If init.sh fails → **fix environment, do not implement features**.
-
-## session-handoff.md
-
-Complete when closing long sessions or before switching agents:
-
-```markdown
-## Verified now
-- What works:
-- Verification run:
-
-## Changed this session
-- Code:
-- Harness/infra:
-
-## Broken or unverified
-- Known defects:
-- Risks for next session:
-
-## Best next step
-- Feature: [id] — [title]
-- Done criteria:
-- What NOT to change:
-
-## Commands
-- Start: ./init.sh
-- Verification: ...
-- Debug: ...
-```
-
-## Clean-state checklist
-
-Before finishing, verify [clean-state-checklist.md](../../templates/clean-state-checklist.md):
-
-- [ ] init.sh works
-- [ ] Baseline verification passes
-- [ ] Progress updated
-- [ ] feature_list reflects reality
-- [ ] No half-finished steps left undocumented
-- [ ] Next session can continue without manual repair
-
-## Commit rules
-
-Commit when:
-
-- Verification passes (or blocker documented)
-- Progress and feature_list updated
-- No forgotten temp/debug files
-
-Do not commit when:
-
-- Broken tests undocumented
-- Half-finished feature without notes
-- init.sh would fail on fresh checkout
-
-## Anti-patterns
-
-- Starting to code without init.sh
-- Closing session without updating progress
-- Commit with broken baseline
-- Generic handoff ("made good progress")
-
-## Templates
-
-- [templates/init.sh](../../templates/init.sh)
-- [templates/session-handoff.md](../../templates/session-handoff.md)
-- [templates/clean-state-checklist.md](../../templates/clean-state-checklist.md)
+Adapt the commands to the project and run it before finishing. It stops at the first failure, can be run twice safely, and does not leave a server running.
 
 ## Course reference
 
-- Lesson 06: Why initialization needs its own phase
-- Lesson 12: Why every session must leave clean state
-- Project 03: Continuity across sessions
+Based on [Learn Harness Engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), Lessons 06 and 12: initialization as its own phase, and clean state after every session.

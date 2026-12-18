@@ -1,110 +1,52 @@
 ---
 name: harness-state
 description: >-
-  Pick up where the last session left off — feature list, progress log, and
-  evidence on disk. Use when context is lost between sessions or long tasks
-  need continuity across days.
+  Saves unfinished work to a file in the repo, so another session, person or
+  computer can continue it. Use when part of a request will be left for later,
+  in another session or for someone else, or when stopping before everything
+  asked for is done. Use it before the final reply: private agent memory does
+  not travel with the repo. Not needed when nothing is left pending.
 ---
 
 # Harness State
 
-## What this does for you
+Leave the pending work in the repo, where a fresh clone will find it. Chat history and private agent memory stay on one computer.
 
-- **Memory that survives chat** — progress and status in files, not context window
-- **Clear next step** — highest-priority unfinished feature is obvious
-- **Proof of done** — evidence recorded before marking a feature passing
+## Before stopping with work pending
 
-Long tasks lose continuity if state lives only in chat (Lesson 05). Persist progress on disk so the next session resumes exactly where the last one stopped.
+Finish and test the current work as usual. Then write the notes once, at the end:
 
-## State artifacts
-
-| File | Role | Update when |
-|------|------|-------------|
-| `feature_list.json` | Source of truth for features | Status changes or evidence is added |
-| `progress.md` / `claude-progress.md` | Session log | At start (read) and close (write) |
-| `session-handoff.md` | Compact handoff | When closing long sessions |
-| Git log | Change history | Descriptive commits |
-
-## feature_list.json rules
-
-```json
-{
-  "rules": {
-    "single_active_feature": true,
-    "passing_requires_evidence": true,
-    "do_not_skip_verification": true
-  }
-}
-```
-
-Valid statuses:
-
-- `not_started` — no work yet
-- `in_progress` — active feature (only one)
-- `blocked` — blocker documented in `notes`
-- `passing` — verification run + evidence in `evidence[]`
-
-## Evidence format
-
-```json
-"evidence": [
-  {
-    "date": "2026-06-16",
-    "verification_run": "npm test && npm run lint",
-    "result": "pass",
-    "notes": "42 tests passed, 0 lint errors"
-  }
-]
-```
-
-Do not mark `passing` without an entry in `evidence`.
-
-## progress.md structure
+1. **Pick one file.** If the repo already tracks work (`progress.md`, `feature_list.json`, `TODO.md`), update that file in its own format. Otherwise create `progress.md`.
+2. **Write three things:**
+   - **Pending**: each remaining item in the user's own wording, with every number, format and rule. Copy it, do not summarize: the next session cannot see the chat.
+   - **Done**: one line per finished item, plus the command that checks it.
+   - **Open questions**: what the request does not settle. Leave this out if there are none.
+3. **Make it findable.** Add one line pointing to the file in `AGENTS.md`, `CLAUDE.md` or `README.md`, whichever exists, unless it is already mentioned.
 
 ```markdown
-# Progress Log
+# Progress
 
-## Current State
-- Active feature: [id] — [title]
-- Last verification: [command] — [pass/fail]
-- Blockers: [none | description]
+## Pending
+- [ ] 3. refund(id, amount): gives back part of a payment. Throws above the amount paid.
 
-## Session History
+## Done
+- [x] 1. pay(id)
+- [x] 2. receipt(id)
 
-### YYYY-MM-DD — [brief title]
-- Worked on: ...
-- Verification: ...
-- Next: ...
+Check: `npm test` passes.
+
+## Open questions
+- Can a refunded payment be refunded again?
 ```
 
-## Multi-session flow
+Do not add dates, session logs, evidence entries or a second tracking file unless the repo already uses them.
 
-**Session start:**
-1. Read `progress.md` → most recent verified state
-2. Read `feature_list.json` → highest-priority unfinished feature
-3. `git log --oneline -5` → recent changes
-4. `./init.sh` → confirm healthy baseline
+## When continuing
 
-**Session end:**
-1. Update `progress.md` with what was done and what remains
-2. Update `feature_list.json` (status + evidence)
-3. Optional: complete `session-handoff.md`
-4. Commit if the repo is restartable
-
-## Anti-patterns
-
-- Relying on chat memory
-- Marking features done without evidence
-- Leaving multiple features as `in_progress`
-- Aspirational progress ("almost done") vs verified
-
-## Templates
-
-- [templates/progress.md](../../templates/progress.md)
-- [templates/session-handoff.md](../../templates/session-handoff.md)
-- [templates/feature-list.json](../../templates/feature-list.json)
+1. Read the notes and the code they touch.
+2. Do the pending items together when they are small and related, then run the checks once. Go one at a time only when an item is large or risky.
+3. Update the notes once, at the end. Mark an item done only if its check passed.
 
 ## Course reference
 
-- Lesson 05: Why long tasks lose continuity
-- Project 03: Continuity across sessions
+Based on [Learn Harness Engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), Lesson 05: why long tasks lose continuity.

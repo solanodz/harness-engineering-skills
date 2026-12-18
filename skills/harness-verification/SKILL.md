@@ -1,118 +1,36 @@
 ---
 name: harness-verification
 description: >-
-  No more "done" without running tests — mandatory checks before marking
-  complete. Use when the agent declares victory too early or init.sh /
-  verification commands need setup.
+  Proves a change works before it is reported as done. Use when fixing a bug or
+  changing behavior the existing tests do not cover, when an earlier "done"
+  turned out not to work, or when the project has no command that checks it.
+  Not needed for docs or for changes the existing tests already cover.
 ---
 
 # Harness Verification
 
-## What this does for you
+"Done" means someone saw the behavior work, not that the code looks right.
 
-- **Done means verified** — tests, lint, and smoke run before marking passing
-- **Evidence on record** — commands and results saved in feature list or progress
-- **Fix the baseline first** — if `init.sh` fails, no new feature work
+## Steps
 
-Confidence ≠ correctness (Lesson 09). Only a full pipeline run counts as real evidence (Lesson 10).
+1. **Baseline.** Run the project's checks before editing. Note what already fails, so it is not mistaken for your change later.
+2. **Reproduce.** For a bug, trigger it the way the user does: the same command, page or request. Keep the wrong output. If you cannot reproduce it, say so before changing code.
+3. **Change it, then look for siblings.** Search for other places with the same logic or the same mistake. Fix those that cause the reported behavior, and mention the rest.
+4. **Use it for real.** Repeat step 2 and compare. A passing unit test does not replace this.
+5. **Leave a test that can fail.** Add one for the behavior, then confirm it fails without your change: undo the change in the source by hand, run the test, put the change back.
+6. **Run every check again** and compare with the baseline.
 
-## Core principle
+If the project has no check command, add one (`npm test`, `make check` or what the stack uses) and name it in the README or `AGENTS.md`.
 
-The agent **cannot** mark a feature as `passing` until:
+## Report
 
-1. Documented verification commands were executed
-2. All passed (or known failures documented as `blocked`)
-3. Evidence recorded in `feature_list.json` or `progress.md`
+Put these in the final reply, not in a new file:
 
-## Verification hierarchy
+- What was run and what it showed, including the before and after for a bug.
+- What was **not** verified and why. For example: "not tested against the real payment provider".
 
-```
-1. Unit tests        → isolated logic
-2. Lint / format     → style and static errors
-3. Type-check        → type contracts
-4. Integration       → connected modules
-5. Smoke / E2E       → observable end-to-end flow
-```
-
-Document all applicable levels in AGENTS.md. Minimum viable path is `./init.sh`.
-
-## init.sh contract
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-# 1. Install dependencies
-# 2. Run baseline verification
-# 3. Show startup command (do not launch by default)
-```
-
-Rule: **if init.sh fails, do not start new features**. Fix the baseline first.
-
-## Commands in AGENTS.md
-
-Explicit, copy-pasteable format:
-
-```markdown
-## Verification
-
-| Level | Command |
-|-------|---------|
-| Tests | `npm test` |
-| Lint | `npm run lint` |
-| Types | `npm run typecheck` |
-| Full | `./init.sh` |
-| Smoke | `npm run test:e2e` |
-```
-
-## Correction loop
-
-```
-Implement → Run verification → Pass?
-  ├── Yes → Record evidence → Mark passing
-  └── No → Read error → Fix → Re-run (do not declare done)
-```
-
-## Role separation (Project 05)
-
-For critical tasks, separate implementer from verifier:
-
-- Agent A implements
-- Agent B (or readonly subagent) reviews against `verification[]` in feature_list
-- Use [evaluator-rubric](../../templates/evaluator-rubric.md) as a guide
-
-## Minimum evidence
-
-```json
-{
-  "evidence": [{
-    "date": "2026-06-16",
-    "commands": ["npm test", "npm run lint"],
-    "result": "pass",
-    "output_summary": "42/42 tests, 0 lint errors"
-  }]
-}
-```
-
-## Anti-patterns
-
-- "Looks good" without running tests
-- Marking passing with tests skipped
-- Changing verification thresholds to force a pass
-- Unit tests only when the feature is user-visible (missing smoke/e2e)
-
-## Related skills
-
-- `harness-e2e` — mandatory E2E for user-visible features
-- `harness-evaluator` — independent review before marking passing
-- `harness-diagnose` — when verification keeps failing
-
-## Templates
-
-- [templates/init.sh](../../templates/init.sh)
-- [templates/evaluator-rubric.md](../../templates/evaluator-rubric.md)
+Fix a failing check at its cause. If a check, threshold or test itself is wrong, say so and leave that decision to the user.
 
 ## Course reference
 
-- Lesson 09: Why agents declare victory too early
-- Lesson 10: Why end-to-end testing changes outcomes
-- Project 05: Self-verification and evidence-based Q&A
+Based on [Learn Harness Engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), Lesson 09: why agents declare victory too early.

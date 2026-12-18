@@ -1,96 +1,55 @@
 ---
 name: harness-instructions
 description: >-
-  Writes a short AGENTS.md the agent actually reads — rules, startup flow, and
-  verification commands. Use when instructions are too long, missing, or the
-  agent keeps asking the same project questions.
+  Writes or trims AGENTS.md / CLAUDE.md so every line earns its place. Use when
+  creating or editing either file, when it has grown long or outdated, or when
+  agents ignore it or keep asking the same things about the project.
 ---
 
 # Harness Instructions
 
-## What this does for you
+Agents read this file in every session. A line that repeats what the code already shows costs attention and goes stale.
 
-- **Stop re-explaining the project** — the agent reads AGENTS.md first
-- **Short rules that stick** — ~100 lines at the root, details in `docs/`
-- **Copy-paste verification** — commands the agent can run, not vague prose
+## What belongs
 
-The repository is the single source of truth (Lesson 03). Instructions should be a **map**, not a manual (Lesson 04).
+Keep a line only if an agent would get something wrong without it and could not find it quickly by looking:
 
-## Principles
+- **Commands that work**, with the flags or order that are not obvious.
+- **Rules the code does not show**: "prices are in cents", "never edit `dist/`, it is generated".
+- **Traps**: what looks right and is not, and what to do instead.
+- **Pointers**: which document to read, and when.
 
-1. **~100 lines max** in root `AGENTS.md` / `CLAUDE.md`
-2. **Progressive disclosure**: link to `docs/` for detail
-3. **Constrain, don't micromanage**: executable invariants, not implementation steps
-4. **Copy-pasteable commands**: verification as code blocks, not prose
+Leave out the folder tree, the list of dependencies, general advice such as "write clean code", and project history.
 
-## Recommended structure
+## Steps
+
+1. Read the existing instruction files, manifest, CI config, README and recent commits. Look for rules people had to repeat or fix.
+2. **Run every command before writing it.** If the docs and reality disagree, write what works and tell the user about the difference.
+3. Write or trim the file. Aim for under 60 lines. Move long detail into `docs/` and leave one line saying when to read it.
+4. Turn vague rules into checkable ones: "handle errors properly" becomes "API errors go through `sendError()` in `src/errors.js`".
+5. When trimming, show the user any rule you removed that was not a duplicate or wrong.
+
+Keep one source. Put the content in `AGENTS.md`. If the project also uses Claude Code, make `CLAUDE.md` a single line, `@AGENTS.md`. If only `CLAUDE.md` exists, keep using it.
+
+## Shape
 
 ```markdown
-# AGENTS.md
+# Project name
+One sentence: what it does and for whom.
 
-## Purpose (1 line)
-[What the project does]
+## Commands
+- Check everything: `...`
+- Run one test: `...`
 
-## Stack
-[Language, framework, key versions]
+## Rules
+- ...
 
-## Startup flow
-1. pwd
-2. Read progress.md
-3. Read feature_list.json → pick highest-priority unfinished feature
-4. git log --oneline -5
-5. ./init.sh
-
-## Verification commands
-- Tests: `...`
-- Lint: `...`
-- Type-check: `...`
-- Full: `./init.sh`
-
-## Invariant rules
-- One feature at a time
-- Do not mark done without evidence
-- Do not change verification rules during implementation
-
-## Definition of done
-[Brief checklist]
-
-## Detailed documentation
-- Architecture: docs/architecture.md
-- Conventions: docs/conventions.md
-- API: docs/api.md
-
-## End of session
-[5 closing steps]
+## Read when needed
+- Changing payments: `docs/payments.md`
 ```
 
-## Anti-patterns
-
-| Bad | Good |
-|-----|------|
-| 500 lines in AGENTS.md | 80 lines + docs/ |
-| "Follow best practices" | "All APIs use OAuth 2.0" |
-| Project history | Current commands and rules |
-| Duplicate full README | Link to README |
-
-## Workflow
-
-1. Read the project: stack, package.json scripts, directory structure
-2. Identify what the agent must know **before** writing code
-3. Write a short AGENTS.md with routing to docs/
-4. Create docs/ only for what does not fit in the map
-5. Validate: can a new agent start using only these files?
-
-## Related skills
-
-- `harness-repo-knowledge` — `docs/REPO_MAP.md` for where code lives
-
-## Templates
-
-- [templates/agents.md](../../templates/agents.md)
+Drop any section that would be empty.
 
 ## Course reference
 
-- Lesson 03: The repository as a system of record
-- Lesson 04: Why a giant instruction file fails
-- Project 02: Agent-legible workspace
+Based on [Learn Harness Engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), Lessons 03 and 04: the repository as the source of truth, and why a giant instruction file fails.

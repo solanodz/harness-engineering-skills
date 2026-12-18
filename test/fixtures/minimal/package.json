@@ -1,0 +1,8 @@
+{
+  "name": "tip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/tip.test.js"
+  }
+}

@@ -5,16 +5,11 @@ import { parseArgs } from './lib/harness-utils.mjs';
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help) {
-  console.log(`Usage: node scripts/create-harness.mjs [--target DIR] [--agent-file AGENTS.md|CLAUDE.md] [--package-manager npm|pnpm|yarn|bun] [--force]
+  console.log(`Usage: node scripts/create-harness.mjs [--target DIR] [--agent-file AGENTS.md|CLAUDE.md] [--package-manager npm|pnpm|yarn|bun] [--commands "a,b"] [--tracking] [--force]
 
-Creates a minimal production harness:
-  AGENTS.md or CLAUDE.md
-  feature_list.json
-  progress.md
-  session-handoff.md
-  init.sh
-
-Existing files are skipped unless --force is set.`);
+Writes AGENTS.md (or CLAUDE.md) and an init.sh that runs the project's checks.
+--tracking also writes an empty feature_list.json and progress.md.
+Writes nothing when no check command is found. Existing files are skipped unless --force is set.`);
   process.exit(0);
 }
 
@@ -23,7 +18,8 @@ const result = await runCreateHarness({
   agentFile: args.agentFile,
   packageManager: args.packageManager,
   commands: args.commands,
-  force: Boolean(args.force)
+  force: Boolean(args.force),
+  tracking: Boolean(args.tracking)
 });
 
 printCreateHarnessResult(result);

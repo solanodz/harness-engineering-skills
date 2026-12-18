@@ -2,13 +2,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installSkills, listAvailableSkills } from './lib/install-skills.mjs';
+import { installSkills, listAvailableSkills, skillsStatus, updateSkills } from './lib/install-skills.mjs';
 import { printCreateHarnessResult, runCreateHarness } from './lib/run-create-harness.mjs';
 import { printValidateHarnessResult, runValidateHarness } from './lib/run-validate-harness.mjs';
 import { parseArgs } from './lib/harness-utils.mjs';
-import { c, printBanner } from './lib/cli-ui.mjs';
+import { c, isInteractive, printBanner, promptConfirm } from './lib/cli-ui.mjs';
 import { getSkillMeta } from './lib/skill-catalog.mjs';
-import { printInstallSuccess, resolveInstallOptions } from './lib/prompt-install.mjs';
+import { countOlder, printInstallSuccess, resolveInstallOptions } from './lib/prompt-install.mjs';
 import { printUninstallSuccess, resolveUninstallOptions } from './lib/prompt-uninstall.mjs';
 import { uninstallSkills } from './lib/uninstall-skills.mjs';
 
@@ -20,17 +20,19 @@ const HELP = `${PACKAGE_NAME} — Skills that help coding agents finish work rel
 
 Quick start:
   npx harness-skills install              Install skills (Cursor, Claude Code, Codex)
-  npx harness-skills create --target .    Add harness files to a project (optional)
-  npx harness-skills validate --target .  Score your project setup
+  npx harness-skills create --target .    Add AGENTS.md and init.sh to a project
+  npx harness-skills validate --target .  Check your project setup
 
 Usage:
   harness-skills <command> [options]
 
 Commands:
   install    Copy skills into your IDE (Cursor, Claude Code, Codex)
+  update     Replace installed skills that are older than this version
+  status     Show the installed version and state of each skill
   uninstall  Remove harness-skills from your IDE folders
-  create     Add AGENTS.md, init.sh, and tracking files to a project
-  validate   Score a project harness 0–100
+  create     Add AGENTS.md and an init.sh that runs the project's checks
+  validate   Check that a project's instructions and check command hold up
   report     Write an HTML assessment report
   list       Show available skills
   help       Show this help
@@ -45,9 +47,22 @@ Install:
   --ide              Target IDE(s): cursor, claude, codex, or all (default: all)
   --dest DIR         Custom destination (single folder; skips --ide paths)
   --skills           Comma-separated skill names (skips interactive picker)
-  --force            Overwrite existing skill directories
+  --force            Overwrite existing skill directories (without it, installed
+                     skills are kept: use update to bring them to this version)
   --yes, -y          Install all skills without prompts
   --no-interactive   Same as --yes (for CI)
+
+Update:
+  harness-skills update [--global|--project] [--ide cursor,claude,codex|all]
+                        [--dest DIR] [--skills name,name] [--force]
+
+  Replaces only skills that are installed and older. A skill edited after it
+  was installed is kept unless --force. Skills not installed are not added.
+
+Status:
+  harness-skills status [--global|--project] [--ide ...] [--dest DIR] [--json]
+
+  Each skill: up to date, older, edited locally, or not installed.
 
 Uninstall:
   harness-skills uninstall [--global|--project] [--ide cursor,claude,codex|all]
@@ -64,11 +79,22 @@ IDE install paths (default --ide all):
 Create:
   harness-skills create [--target DIR] [--agent-file AGENTS.md|CLAUDE.md]
                         [--package-manager npm|pnpm|yarn|bun]
-                        [--commands "cmd one,cmd two"] [--force]
+                        [--commands "cmd one,cmd two"] [--tracking] [--force]
+
+  Writes AGENTS.md (or CLAUDE.md) and init.sh with the project's test, lint and
+  build commands. Writes nothing when no check command is found.
+  --commands         Use these commands instead of the detected ones
+  --tracking         Also write an empty feature_list.json and progress.md
+  --force            Overwrite existing files
 
 Validate:
-  harness-skills validate [--target DIR] [--json] [--html FILE]
+  harness-skills validate [--target DIR] [--run] [--json] [--html FILE]
                           [--min-score 70]
+
+  Checks that the commands and paths in AGENTS.md exist, that the check command
+  runs something and stops on failure, and that no template text is left.
+  Score = checks passed out of checks that apply. It runs nothing unless:
+  --run              Also run the check command and report its exit code
 
 Report:
   harness-skills report [--target DIR] [--output FILE]
@@ -76,9 +102,13 @@ Report:
 Examples:
   npx harness-skills install
   npx harness-skills install --project
+  npx harness-skills@latest update
+  npx harness-skills status
+  npx harness-skills list
   npx harness-skills uninstall --yes
   npx harness-skills create --target .
-  npx harness-skills validate --target .
+  npx harness-skills validate --target . --run
+  npx harness-skills help
   npx github:solanodz/harness-engineering-skills install
 
 Legacy npm name (still works):
@@ -89,7 +119,7 @@ async function runList() {
   printBanner(PACKAGE_VERSION);
   const skills = await listAvailableSkills();
   console.log(c.bold('  Available skills'));
-  console.log(c.dim('  Install once, then say "Use harness-…" in your agent\n'));
+  console.log(c.dim('  Install once. A skill loads when a request matches its description.\n'));
   for (const skill of skills) {
     const meta = getSkillMeta(skill);
     console.log(`  ${c.cyan('◆')} ${c.bold(meta.label)} ${c.dim(`(${skill})`)}`);
@@ -113,6 +143,70 @@ async function runInstall(args) {
     cwd: process.cwd()
   });
   printInstallSuccess(result);
+
+  const older = countOlder(result.installs);
+  if (older > 0 && installOptions.interactive && isInteractive()
+    && await promptConfirm({ message: `Update ${older} ${older === 1 ? 'skill' : 'skills'}?`, initial: true })) {
+    printUpdate(await updateSkills({
+      dest: installOptions.dest,
+      project: installOptions.project,
+      ides: installOptions.ides,
+      skills: installOptions.skills,
+      cwd: process.cwd()
+    }));
+  }
+}
+
+function scopeOptions(args) {
+  if (args.global && args.project) {
+    throw new Error('Use either --global or --project, not both.');
+  }
+  return {
+    dest: args.dest,
+    project: Boolean(args.project),
+    ide: args.ide ?? 'all',
+    skills: args.skills,
+    cwd: process.cwd()
+  };
+}
+
+function printUpdate({ version, updates }) {
+  for (const update of updates) {
+    console.log(`  ${c.bold(update.label)} ${c.dim(`(${update.path})`)}`);
+    for (const result of update.results.filter((item) => item.status !== 'not installed')) {
+      const mark = result.updated ? c.green('✓') : result.status === 'up to date' ? c.dim('·') : c.yellow('○');
+      console.log(`    ${mark} ${result.skill.padEnd(24)} ${result.status}`);
+    }
+    const missing = update.results.filter((item) => item.status === 'not installed').map((item) => item.skill);
+    if (missing.length) console.log(c.dim(`    Not installed: ${missing.join(', ')}. Add them with install.`));
+    console.log('');
+  }
+  const updated = updates.reduce((sum, update) => sum + update.results.filter((result) => result.updated).length, 0);
+  const kept = updates.reduce((sum, update) => sum + update.results.filter((result) => result.status.startsWith('kept')).length, 0);
+  const keptText = kept ? ` ${kept} kept, edited locally: --force replaces ${kept === 1 ? 'it' : 'them'}.` : '';
+  console.log(`  ${updated} updated to ${version}.${keptText}`);
+}
+
+async function runUpdate(args) {
+  printUpdate(await updateSkills({ ...scopeOptions(args), force: Boolean(args.force) }));
+}
+
+async function runStatus(args) {
+  const status = await skillsStatus(scopeOptions(args));
+  if (args.json) {
+    console.log(JSON.stringify(status, null, 2));
+    return;
+  }
+  console.log(`  harness-skills ${status.version}`);
+  console.log('');
+  for (const destination of status.destinations) {
+    console.log(`  ${c.bold(destination.label)} ${c.dim(`(${destination.path})`)}`);
+    for (const item of destination.skills) {
+      const version = item.installedVersion ? c.dim(` (${item.installedVersion})`) : '';
+      console.log(`    ${item.skill.padEnd(24)} ${item.state}${version}`);
+    }
+    console.log('');
+  }
 }
 
 async function runUninstall(args) {
@@ -137,7 +231,8 @@ async function runCreate(args) {
     agentFile: args.agentFile,
     packageManager: args.packageManager,
     commands: args.commands,
-    force: Boolean(args.force)
+    force: Boolean(args.force),
+    tracking: Boolean(args.tracking)
   });
   printCreateHarnessResult(result);
 }
@@ -146,7 +241,8 @@ async function runValidate(args) {
   const result = await runValidateHarness({
     target: args.target || args._[0],
     minScore: args.minScore,
-    html: args.html
+    html: args.html,
+    run: Boolean(args.run)
   });
   printValidateHarnessResult(result, { json: Boolean(args.json) });
 }
@@ -161,7 +257,8 @@ async function runReport(args) {
 
 async function main() {
   const argv = process.argv.slice(2);
-  const [commandRaw, ...rest] = argv;
+  // A leading flag (harness-skills --help) is an option, not a command.
+  const [commandRaw, ...rest] = argv[0]?.startsWith('-') ? [undefined, ...argv] : argv;
   const command = commandRaw?.toLowerCase();
   const args = parseArgs(rest);
 
@@ -185,6 +282,12 @@ async function main() {
       break;
     case 'uninstall':
       await runUninstall(args);
+      break;
+    case 'update':
+      await runUpdate(args);
+      break;
+    case 'status':
+      await runStatus(args);
       break;
     case 'create':
       await runCreate(args);

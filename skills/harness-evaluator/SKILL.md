@@ -1,126 +1,41 @@
 ---
 name: harness-evaluator
 description: >-
-  Separate implementer from verifier — sprint contracts, rubrics, and
-  independent review before accepting work. Use when the agent says done but
-  quality is poor, or for Project 05 self-verification patterns.
+  Gets your own finished work reviewed by a fresh agent before you call it
+  done. Use after writing a large change, or one that touches money,
+  permissions or stored data, and when the user asks for an independent review.
 ---
 
 # Harness Evaluator
 
-## What this does for you
+Whoever wrote the code reads what they meant. A reviewer without that context reads what is there.
 
-- **Independent review** — the same agent that wrote the code does not grade it alone
-- **Clear contract upfront** — scope, verification, and exclusions agreed before coding
-- **Scored verdicts** — Accept / Revise / Block instead of "looks good"
+If this session did not write the change, you are already that reviewer: skip step 2 and follow the reviewer instructions yourself.
 
-Agents systematically over-rate their own work (Lesson 09). Anthropic's planner + generator + **evaluator** pattern shows the same model performs radically better when verification is a separate role. Process observability (Lesson 11) makes evaluation reproducible.
+## Steps
 
-## When to use
+1. **Collect the inputs**: the request in the user's own words, the diff, and the command that runs the checks. If the request is not written anywhere, ask for it.
+2. **Start a fresh reviewer**: a subagent, or a new session if there are no subagents. Give it those inputs and the instructions below. Leave out your own opinion and explanation of the change, because they bias the review. If neither is possible, review it yourself and say it was not independent.
+3. **Check each finding** by running it. Drop the ones you cannot demonstrate.
+4. **Report** with the format below. If you are the author, fix the confirmed problems and have only those fixes reviewed again, once. If the user only asked for a review, change nothing.
 
-- Agent declares done but behavior is wrong or untested end-to-end
-- Subjective quality ("design feels off") with no structured criteria
-- Multi-step features where implementer and reviewer should not share bias
-- Project 05: self-verification and evidence-based Q&A
+## Reviewer instructions
 
-## Three artifacts
+> Review this change against the request. Do not edit files.
+> 1. List every requirement in the request. For each one, run something that shows whether it is met.
+> 2. Try inputs the author may have skipped: empty, zero, negative, repeated, very large, not allowed.
+> 3. Look for what the change broke or added that nobody asked for.
+> 4. For each problem give: the input, what happened, what should happen, file and line.
 
-| Artifact | Purpose | When |
-|----------|---------|------|
-| **Sprint contract** | Scope + verification + exclusions before work | Start of task |
-| **Evaluator rubric** | Score dimensions with evidence | After implementation |
-| **Verdict** | Accept / Revise / Block with required fixes | End of review |
+## Report
 
-## Workflow
+Start with the verdict: **ready**, **needs changes** or **cannot tell**. Then:
 
-```
-1. Write sprint contract (or read active feature from feature_list.json)
-2. Implementer builds ONLY what the contract specifies
-3. Run verification commands — capture output as evidence
-4. Evaluator (readonly / separate session) scores rubric — no code changes
-5. Verdict:
-   Accept  → mark feature passing + record evidence
-   Revise  → list required fixes, return to implementer
-   Block   → document blocker, do not mark passing
-```
+| Requirement | Met? | How it was checked |
+|---|---|---|
 
-## Sprint contract (minimum)
-
-```markdown
-# Sprint Contract: [feature name]
-
-## Scope
-- [Concrete files / behaviors in scope]
-
-## Verification standards
-- [Commands that must pass]
-- [User-visible behaviors to confirm]
-
-## Exclusions
-- [Explicit out-of-scope items — prevents scope creep]
-```
-
-Template: [templates/sprint-contract.md](../../templates/sprint-contract.md)
-
-## Evaluator rubric
-
-Score each dimension 0–2. Require evidence, not vibes.
-
-| Category | Question |
-|----------|----------|
-| Correctness | Does behavior match the contract / feature? |
-| Verification | Were required checks run with captured output? |
-| Scope discipline | Did work stay inside the contract? |
-| Reliability | Does it survive re-run / fresh session without repair? |
-| Handoff readiness | Can the next session continue from repo artifacts alone? |
-
-Template: [templates/evaluator-rubric.md](../../templates/evaluator-rubric.md)
-
-## Role separation patterns
-
-**Same IDE, two passes (lightweight):**
-1. Session A: implement + run verification + save logs
-2. Session B (or readonly subagent): review against contract + rubric only
-
-**Three-agent pattern (capstone):**
-- Planner expands requirements → contract
-- Generator implements one feature at a time
-- Evaluator runs real checks (including E2E clicks / curl / smoke)
-
-Do not let the evaluator "fix while reviewing" unless verdict is Revise and a new implement pass is explicit.
-
-## Evidence format
-
-```json
-{
-  "evidence": [{
-    "date": "2026-06-16",
-    "reviewer": "evaluator-pass",
-    "rubric_scores": { "correctness": 2, "verification": 2, "scope": 2 },
-    "verdict": "accept",
-    "commands": ["npm test", "npm run test:e2e"],
-    "artifacts": [".harness/last-test-run.log"]
-  }]
-}
-```
-
-## Anti-patterns
-
-- Implementer marks `passing` before evaluator runs
-- Rubric with no evidence ("seems fine")
-- Vague contract ("add auth") with no verification standards
-- Evaluator rewrites code during review without a Revise loop
-
-## Related skills
-
-- `harness-verification` — commands and evidence gates
-- `harness-e2e` — end-to-end checks the evaluator must run
-- `harness-scope` — one active feature; contract maps to feature_list entry
-- `harness-observability` — runtime logs for evaluator evidence
+Then the problems, most serious first, each with the input that shows it. Say what nobody checked.
 
 ## Course reference
 
-- Lesson 09: Why agents declare victory too early
-- Lesson 11: Observability — sprint contracts and rubrics
-- Project 05: Self-verification and role separation
-- [references/course/multi-agent-pattern.md](../../references/course/multi-agent-pattern.md)
+Based on [Learn Harness Engineering](https://github.com/walkinglabs/learn-harness-engineering) (MIT), Lesson 09 and Project 05: separating the implementer from the reviewer.

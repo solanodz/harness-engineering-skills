@@ -127,14 +127,20 @@ export async function resolveInstallOptions(args, { version } = {}) {
   };
 }
 
+export function countOlder(installs) {
+  return installs.reduce((sum, install) => sum + install.results.filter((result) => result.state === 'older').length, 0);
+}
+
 export function printInstallSuccess({ installs, selected, scope }) {
-  const totalWritten = installs.reduce(
-    (sum, install) => sum + install.results.filter((result) => result.status === 'written').length,
+  const total = selected.length * installs.length;
+  const current = installs.reduce(
+    (sum, install) => sum + install.results.filter((result) => result.state === 'up to date').length,
     0
   );
+  const older = countOlder(installs);
 
-  printBox('Ready to use in your IDE', [
-    `${c.green('✓')} ${selected.length} skill(s) × ${installs.length} target(s)`,
+  printBox(current === total ? 'Ready to use in your IDE' : 'Installed, with older skills kept', [
+    `${c.green('✓')} ${current} of ${total} skills up to date (${selected.length} skill(s) × ${installs.length} target(s))`,
     `${c.green('✓')} Scope: ${scope === 'project' ? 'this repo' : 'all projects'}`,
     `${c.dim('Agents can now follow harness workflows in your projects')}`
   ]);
@@ -157,13 +163,18 @@ export function printInstallSuccess({ installs, selected, scope }) {
     console.log('');
   }
 
-  console.log(c.bold('  Next — open a project and invoke a skill:'));
+  if (older > 0) {
+    console.log(c.yellow(`  ${older} ${older === 1 ? 'skill is' : 'skills are'} older than this version. Run: npx harness-skills@latest update`));
+    console.log('');
+  }
+
+  console.log(c.bold('  Next — open a project and ask as you normally would:'));
   console.log('');
   for (const install of installs) {
     console.log(`  ${c.bold(install.label)}: ${c.dim(install.invokeHint)}`);
   }
   console.log('');
-  console.log(`  ${c.cyan('"Use harness-scaffold to set up this project"')}`);
-  console.log(`  ${c.dim('"Use harness-audit and show me the score"')}`);
+  console.log(`  ${c.cyan('"Set up this project so agents can work in it"')}`);
+  console.log(`  ${c.dim('"This keeps failing the same way. Find out why"')}`);
   console.log('');
 }
