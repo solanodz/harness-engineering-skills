@@ -2,8 +2,8 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17
-**Active Feature:** none — feat-007 to feat-013 done, not committed or released. 2.0.0 bumped for release
+**Last Updated:** 2026-12-21
+**Active Feature:** feat-014 (branch `feat/bench-findings`, 2.1.0, not released): skills trigger at checkpoints, from harness-bench stage 1
 
 ### What's Done
 
@@ -20,8 +20,9 @@
 
 ### What's Next
 
+- feat-014: measure 2.1.0 on harness-bench (`~/personal-projects/harness-bench`, local) with the stage 1 tasks plus new trap tasks built after the change; then decide the always-on pointer (stage 1b) and update the README "What was tested" section with the numbers. Do not publish 2.1.0 before that.
+
 - The five fixes in `docs/specs/` (feat-009 to feat-013) are done.
-- Release 2.0.0 with feat-007 to feat-013 (needs the maintainer's OK). Tell existing users to run `npx harness-skills@latest update`.
 - Weak spots: harness-evaluator loaded in 1 of 2 runs; harness-scope is read but its one-at-a-time rule was not followed.
 - Idea, not decided: merge harness-state and harness-lifecycle.
 - No other open roadmap features. Next work is user-driven (maintenance, more skills, or launch).
@@ -37,3 +38,16 @@
 ## Evidence of Completion
 
 - [x] `./init.sh` — 51 tests pass, validate 100/100, npm pack 34 files
+
+## 2026-12-21: 2.1.0 measured (feat-014)
+
+- harness-bench stages 1c and 1d done; numbers are in README "What was tested".
+- Pointer + 2.1.0: 33/35 on the seven stage 1 traps; held-out 5/10 (observability carried over 5/5, environment regressed and was fixed in 7fe32ad, then 2/5).
+- Not done: publishing 2.1.0, pushing feat/bench-findings. Both wait for the owner's OK.
+- Open: harness-environment is loaded but its fresh install is still skipped in 3 of 5 stale-deps runs.
+
+## 2026-12-21: 2.2.0 measured
+
+- harness-environment and harness-e2e ship scripts (fresh-clone.mjs, run-real.mjs); the Skills section asks for the checks in the reply.
+- harness-bench stages 1e and 1f: /init CLAUDE.md alone 1/24, with 2.2 + Skills section 24/24 on four held-out tasks; tie with the targeted six-line CLAUDE.md. README "What was tested" has the numbers.
+- The owner approved publishing 2.2.0. Merging feat/bench-findings to master publishes it.

@@ -98,6 +98,7 @@ test('AGENTS.md is short, has no template text and names no tracking file', asyn
   for (const marker of TEMPLATE_MARKERS) assert.ok(!agents.includes(marker), marker);
   assert.doesNotMatch(agents, /progress\.md|feature_list\.json|session-handoff/);
   assert.match(agents, /npm test/);
+  assert.match(agents, /## Skills\n[\s\S]*load each skill whose description could apply/);
   const init = await readFile(path.join(dir, 'init.sh'), 'utf8');
   assert.doesNotMatch(init, /feature_list\.json/);
 });

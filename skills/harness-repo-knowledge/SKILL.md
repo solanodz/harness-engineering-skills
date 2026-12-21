@@ -1,10 +1,10 @@
 ---
 name: harness-repo-knowledge
 description: >-
-  Writes a short map of where things live in a repo. Use when agents edit the
-  wrong folder or copy, when names do not say where code lives, or when the
-  user asks for a map or overview of a codebase for agents. Not needed for
-  small repos with clear names.
+  Writes a short map of where things live in a repo. Use when an edit has no
+  effect on what runs, when agents edit the wrong folder or copy, when names do
+  not say where code lives, or when the user asks for a map or overview of a
+  codebase for agents. Not needed for small repos with clear names.
 ---
 
 # Harness Repo Knowledge

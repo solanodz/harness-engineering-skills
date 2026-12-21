@@ -11,11 +11,17 @@
       "description": "Add AGENTS.md harness sections, feature_list.json, progress.md, init.sh, and session-handoff.md to this skills repo",
       "dependencies": [],
       "status": "done",
-      "verification": ["./init.sh", "node scripts/validate-harness.mjs --target ."],
+      "verification": [
+        "./init.sh",
+        "node scripts/validate-harness.mjs --target ."
+      ],
       "evidence": [
         {
           "date": "2026-06-16",
-          "commands": ["./init.sh", "node scripts/validate-harness.mjs --target ."],
+          "commands": [
+            "./init.sh",
+            "node scripts/validate-harness.mjs --target ."
+          ],
           "result": "pass",
           "output_summary": "validate 100/100, scaffold artifacts in place"
         }
@@ -25,13 +31,19 @@
       "id": "feat-002",
       "name": "Harness Audit Score ≥70",
       "description": "Run validate-harness and reach at least 70/100 on this repository",
-      "dependencies": ["feat-001"],
+      "dependencies": [
+        "feat-001"
+      ],
       "status": "done",
-      "verification": ["node scripts/validate-harness.mjs --target . --min-score 70"],
+      "verification": [
+        "node scripts/validate-harness.mjs --target . --min-score 70"
+      ],
       "evidence": [
         {
           "date": "2026-06-16",
-          "commands": ["node scripts/validate-harness.mjs --target . --min-score 70"],
+          "commands": [
+            "node scripts/validate-harness.mjs --target . --min-score 70"
+          ],
           "result": "pass",
           "output_summary": "100/100, all subsystems 5/5"
         }
@@ -41,13 +53,21 @@
       "id": "feat-006",
       "name": "Verification Pipeline",
       "description": "Mandatory checks, evidence format, init.sh contract (set -euo pipefail), CI aligned with ./init.sh per harness-verification skill",
-      "dependencies": ["feat-002"],
+      "dependencies": [
+        "feat-002"
+      ],
       "status": "done",
-      "verification": ["./init.sh", "npm run verify"],
+      "verification": [
+        "./init.sh",
+        "npm run verify"
+      ],
       "evidence": [
         {
           "date": "2026-06-16",
-          "commands": ["./init.sh", "npm run verify"],
+          "commands": [
+            "./init.sh",
+            "npm run verify"
+          ],
           "result": "pass",
           "output_summary": "lint OK, CLI smoke OK, install/create/integration OK, validate 100/100, npm pack OK"
         }
@@ -57,13 +77,19 @@
       "id": "feat-003",
       "name": "Tier 1 Launch Polish",
       "description": "GitHub topics/description, npm badge in README, SECURITY.md",
-      "dependencies": ["feat-006"],
+      "dependencies": [
+        "feat-006"
+      ],
       "status": "done",
-      "verification": ["./init.sh"],
+      "verification": [
+        "./init.sh"
+      ],
       "evidence": [
         {
           "date": "2026-06-16",
-          "commands": ["./init.sh"],
+          "commands": [
+            "./init.sh"
+          ],
           "result": "pass",
           "output_summary": "README badges (npm, license, CI), SECURITY.md, maintainer note for GitHub topics in .github/PUBLISHING.md"
         }
@@ -73,13 +99,21 @@
       "id": "feat-004",
       "name": "harness-environment Skill",
       "description": "New skill for reproducible dev environment setup (env vars, dependencies, bootstrap)",
-      "dependencies": ["feat-006"],
+      "dependencies": [
+        "feat-006"
+      ],
       "status": "done",
-      "verification": ["./init.sh", "node scripts/cli.mjs list"],
+      "verification": [
+        "./init.sh",
+        "node scripts/cli.mjs list"
+      ],
       "evidence": [
         {
           "date": "2026-09-03",
-          "commands": ["./init.sh", "node scripts/cli.mjs list"],
+          "commands": [
+            "./init.sh",
+            "node scripts/cli.mjs list"
+          ],
           "result": "pass",
           "output_summary": "skill + templates shipped; list shows Environment; install copies SKILL.md; validate 100/100; Node toolchain check in init.sh"
         }
@@ -89,13 +123,21 @@
       "id": "feat-005",
       "name": "harness-repo-knowledge Skill",
       "description": "New skill for repo map and navigation so agents find code faster",
-      "dependencies": ["feat-004"],
+      "dependencies": [
+        "feat-004"
+      ],
       "status": "done",
-      "verification": ["./init.sh", "node scripts/cli.mjs list"],
+      "verification": [
+        "./init.sh",
+        "node scripts/cli.mjs list"
+      ],
       "evidence": [
         {
           "date": "2026-09-03",
-          "commands": ["./init.sh", "node scripts/cli.mjs list"],
+          "commands": [
+            "./init.sh",
+            "node scripts/cli.mjs list"
+          ],
           "result": "pass",
           "output_summary": "skill + template + docs/REPO_MAP.md; list shows Repo map; validate 100/100"
         }
@@ -107,11 +149,15 @@
       "description": "Description triggers while work is being left pending; one notes file, written once at the end",
       "dependencies": [],
       "status": "done",
-      "verification": ["./init.sh"],
+      "verification": [
+        "./init.sh"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh"],
+          "commands": [
+            "./init.sh"
+          ],
           "result": "pass",
           "output_summary": "Sonnet 5.5, 3 runs per case. Installed and not named: used 3/3 (2 via the Skill tool, 1 by reading SKILL.md), clean clone finished the pending items 3/3, second session about 52s and $0.21 (previous version named: 95s, $0.37). Other task 3/3, small task 0/3 loads."
         }
@@ -121,13 +167,19 @@
       "id": "feat-008",
       "name": "Self-contained skills with clear triggers",
       "description": "Rewrite the other 12 skills: no links outside the skill folder, one recognizable trigger each, only steps that change what the agent does",
-      "dependencies": ["feat-007"],
+      "dependencies": [
+        "feat-007"
+      ],
       "status": "done",
-      "verification": ["./init.sh"],
+      "verification": [
+        "./init.sh"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh"],
+          "commands": [
+            "./init.sh"
+          ],
           "result": "pass",
           "output_summary": "27 dead links removed and linted. Sonnet 5.5, skills not named: matching skill used 9/12 (1.9.0: 3/12); harness-e2e 3/3 after a description fix, each adding a test on the real server; harness-state still 3/3. Results on most small cases equal to 1.9.0."
         }
@@ -139,11 +191,17 @@
       "description": "Replace the keyword score with checks a person can confirm by opening one file. Spec: docs/specs/01-validate.md",
       "dependencies": [],
       "status": "done",
-      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "verification": [
+        "./init.sh",
+        "node --test 'test/*.test.mjs'"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "commands": [
+            "./init.sh",
+            "node --test 'test/*.test.mjs'"
+          ],
           "result": "pass",
           "output_summary": "18/18 tests pass; each failed against the old score first. created-empty 49 (was 100), stale-path 91 naming src/inventory/adjust.js, minimal 100 with no tracking files, empty folder 0, this repo 100. Read-only run on 32 local projects: 4 false alarms and 2 missed check commands found, each turned into a test and fixed; after that only truly missing paths are reported. Publish smoke validates a copy of test/fixtures/minimal with --run."
         }
@@ -153,13 +211,21 @@
       "id": "feat-010",
       "name": "create writes only true things",
       "description": "No example features, no placeholder text, no init.sh that cannot fail. Spec: docs/specs/02-create.md",
-      "dependencies": ["feat-009"],
+      "dependencies": [
+        "feat-009"
+      ],
       "status": "done",
-      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "verification": [
+        "./init.sh",
+        "node --test 'test/*.test.mjs'"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "commands": [
+            "./init.sh",
+            "node --test 'test/*.test.mjs'"
+          ],
           "result": "pass",
           "output_summary": "31/31 tests pass; the 9 new create cases that describe changed behavior failed first. Empty folder and npm's placeholder test: exit 1, zero files. node-app copy: AGENTS.md (9 lines) + init.sh, init.sh passes, fails with the code broken, validate --run 100; with --tracking also 100. Copies of 9 local projects: Python without tests no longer gets a pytest init.sh that can never pass. init.sh and the publish smoke now run create on test/fixtures/node-app."
         }
@@ -171,11 +237,17 @@
       "description": "Version stamp per installed skill, update and status commands, install says when skills are older. Spec: docs/specs/03-update.md",
       "dependencies": [],
       "status": "done",
-      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "verification": [
+        "./init.sh",
+        "node --test 'test/*.test.mjs'"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "commands": [
+            "./init.sh",
+            "node --test 'test/*.test.mjs'"
+          ],
           "result": "pass",
           "output_summary": "41/41 tests pass; the 9 new update cases that describe changed behavior failed first. install stamps each skill (version + hash) and, when it keeps an older one, prints \"N skills are older than this version. Run: npx harness-skills@latest update\". update replaces older and unstamped skills, keeps locally edited ones unless --force, adds none, removes stale files. status lists up to date / older / edited locally / not installed, with --json. On a copy of the 13 skills installed from 1.9.0 in ~/.claude/skills: 13 older, then 13 up to date and identical to skills/. init.sh checks a stamp and runs update + status."
         }
@@ -185,13 +257,21 @@
       "id": "feat-012",
       "name": "Remove unused files",
       "description": "Delete the broken benchmark script, unused templates and course references from the repo and the package. Spec: docs/specs/04-unused-files.md",
-      "dependencies": ["feat-010"],
+      "dependencies": [
+        "feat-010"
+      ],
       "status": "done",
-      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "verification": [
+        "./init.sh",
+        "node --test 'test/*.test.mjs'"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "commands": [
+            "./init.sh",
+            "node --test 'test/*.test.mjs'"
+          ],
           "result": "pass",
           "output_summary": "45/45 tests pass; the 4 package tests failed first. Removed 2 scripts, 10 templates, the 7 course notes and an unused copy helper; \"references\" dropped from package.json files. npm pack: 34 files and 122.4 kB unpacked (was 52 files, 154.8 kB at 1.9.0). Every script answers --help, including cli.mjs, which exited 1 before."
         }
@@ -201,17 +281,40 @@
       "id": "feat-013",
       "name": "README and catalog match the skills",
       "description": "Catalog hints read from SKILL.md, README rewritten around requests that load skills on their own. Spec: docs/specs/05-readme-catalog.md",
-      "dependencies": ["feat-009", "feat-010", "feat-011", "feat-012"],
+      "dependencies": [
+        "feat-009",
+        "feat-010",
+        "feat-011",
+        "feat-012"
+      ],
       "status": "done",
-      "verification": ["./init.sh", "node --test 'test/*.test.mjs'"],
+      "verification": [
+        "./init.sh",
+        "node --test 'test/*.test.mjs'"
+      ],
       "evidence": [
         {
           "date": "2026-12-17",
-          "commands": ["./init.sh", "node --test 'test/*.test.mjs'"],
+          "commands": [
+            "./init.sh",
+            "node --test 'test/*.test.mjs'"
+          ],
           "result": "pass",
           "output_summary": "51/51 tests pass; 3 of the 6 docs tests failed first (list summaries, catalog hints, \"Use harness-\" phrasing). list and the install picker show the first sentence of each SKILL.md description. README rewritten: request-to-skill table, tested results with what each is compared against, skills that did not change results, update/status/create --tracking/validate --run. Every README number checked by hand against feat-007/feat-008 evidence."
         }
       ]
+    },
+    {
+      "id": "feat-014",
+      "name": "Skills trigger at checkpoints, from harness-bench stage 1",
+      "description": "harness-bench stage 1 (180 runs, Sonnet 5.5 in Claude Code, 7 trap tasks on Shields and Eleventy): installed skills passed 15/35 traps, no skills 8/35, a 6-line CLAUDE.md with the same advice 27/35. The agent loads a skill only when it recognises the situation; a trap is what it does not recognise. harness-state, whose description names a moment every task reaches (work left for later), carried the pending work over in 10/10 runs. Change: descriptions of harness-verification, harness-e2e, harness-environment and harness-observability name a checkpoint (before the final reply, before saying a change works) instead of a symptom; add the step each failed run skipped (output unchanged means a built copy runs; quick check for files git ignores; a bad input must still report itself after the fix). harness-repo-knowledge description also names 'an edit has no effect'. harness-bench stage 1b: the same 2.0.0 skills plus a 3-line pointer in CLAUDE.md passed 32/35 traps vs 15/35 without it (p < 0.001). So 2.1.0 ships the pointer: templates/skills-pointer.md, written by create into AGENTS.md, printed by install, and carried word for word by harness-scaffold and harness-instructions (test/pointer.test.mjs). harness-bench stage 1c (commit 35f984a): with the pointer, 33/35 on the stage 1 tasks; on held-out tasks harness-observability carried over (5/5 vs 1/5 for 2.0.0) but harness-environment regressed (0/5 vs 3/5 for 2.0.0 + snippet): its quick check stopped when no ignored file looked used, so a package installed here but no longer declared was never caught. Fixed: the check always copies only tracked files, installs from the lockfile as documented, starts and uses the feature. Stage 1d (7fe32ad): fresh-clone tasks 12/15 against 9/15 before the fix (p 0.11, not significant); stale-deps 2/5, the other 3 runs loaded the skill and skipped the install. README 'What was tested' updated with these numbers. 2.2 (a201853, scripts fresh-clone.mjs and run-real.mjs): on held-out set 2 (four tasks built blind, in parallel with 2.2; no skill changed after they existed), /init CLAUDE.md alone 1/24, plus 2.2 and the Skills section 24/24 (p < 0.001); 2.2 alone 23/24 against 21/24 for the targeted six-line CLAUDE.md (not significant).",
+      "dependencies": [],
+      "status": "done",
+      "verification": [
+        "./init.sh",
+        "harness-bench rerun of stage 1 tasks on 2.1.0, plus new trap tasks built after this change"
+      ],
+      "evidence": []
     }
   ]
 }

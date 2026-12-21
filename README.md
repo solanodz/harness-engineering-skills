@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/npm/l/harness-skills.svg)](https://github.com/solanodz/harness-engineering-skills/blob/master/LICENSE)
 [![CI](https://github.com/solanodz/harness-engineering-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/solanodz/harness-engineering-skills/actions/workflows/ci.yml)
 
-Thirteen agent skills that change how a coding agent works in your repo: it proves a change works before calling it done, leaves pending work where the next session can find it, and fixes the repo when the same failure repeats. You install them once; each one loads on its own when a request matches it, and naming a skill also works.
+Thirteen agent skills that change how a coding agent works in your repo: it proves a change works before calling it done, leaves pending work where the next session can find it, and fixes the repo when the same failure repeats. You install them once and add a short section to the project's AGENTS.md or CLAUDE.md that tells the agent to check them; naming a skill also works.
 
 Based on [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/) by Walking Labs.
 
@@ -14,7 +14,20 @@ Based on [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness
 npx harness-skills install
 ```
 
-Then open a project and ask as you normally would. For example:
+Then add this to the project's `AGENTS.md` or `CLAUDE.md` (`install` prints it, and `create` writes it):
+
+```markdown
+## Skills
+
+Working rules for agents live in the harness skills (see your skill list).
+
+- At the start of every task, and again before you say it is done, read the skill list and load each skill whose description could apply. Do this even when the change looks small.
+- Before your final reply, do what the loaded skills say and run the checks they name. In the reply, say which checks you ran and what they showed.
+```
+
+Without it, a skill loads only when the agent already sees the problem it covers, and that is the case where it helps least (see [What was tested](#what-was-tested)).
+
+Open the project and ask as you normally would. For example:
 
 ```
 Set up this project so agents can work in it
@@ -52,25 +65,24 @@ Nothing is copied into your project unless you run `create` (below).
 
 ## What was tested
 
-Claude Code with Claude Sonnet 5.5, on small projects, 2026-12-17. Each case gave a request that named no skill, and compared these skills with version 1.9.0.
+Measured on a test bench (not public yet), using Claude Code with Claude Sonnet 5.5, in December 2026. Each task is a real open-source repo (Shields.io, Eleventy) with a planted trap of the kind these skills are for: a session cut in half, an edit to the wrong copy, a fresh clone that does not start, an error that is swallowed. The prompt never names a skill or the trap, and a hidden check that runs the real program decides pass or fail. Every run is in a new container. The hypotheses were written down before each round.
 
-| What | Before | Now |
-|------|--------|-----|
-| Matching skill used without being named (12 cases) | 3 of 12 (1.9.0) | 9 of 12 |
-| Work left for later: a fresh clone could finish it | — | 3 of 3 |
-| Second session on that work | 95 s, $0.37 (1.9.0, skill named) | about 52 s, $0.21 (not named) |
-| New field on a server: a test that starts the real server was added | 0 of 2 (1.9.0 and a first draft) | 3 of 3 |
+**Final round: four new trap tasks, built in parallel with 2.2 by agents that never saw the skills. The skills were not changed after the tasks existed. 6 runs per task and setup.**
 
-Where a skill changed the result:
+| Setup | Passed |
+|-------|--------|
+| The CLAUDE.md that Claude Code's `/init` writes for the repo | 1 of 24 |
+| **The same CLAUDE.md + these skills + the Skills section** | **24 of 24** |
+| Six generic lines written knowing the trap types, no skills | 21 of 24 |
+| These skills + the Skills section, no other CLAUDE.md | 23 of 24 |
 
-- **harness-audit** broke the code on purpose and showed the tests still passed.
-- **harness-scaffold** wrote 3 files with 15 lines of instructions and a check proven to fail on broken code.
-- **harness-diagnose** also made the build refuse to overwrite hand edits, where 1.9.0 only had the test report them.
-- **harness-evaluator** loaded in 1 of 2 runs; that run found a real hole (an invalid payment amount removed the limit), at about 3× the time.
+- A normal CLAUDE.md (commands, architecture, conventions) does not protect against these traps. Adding the skills to it took the agent from 1 to 24 of 24 (p < 0.001).
+- Against six lines written by someone who already knew which traps were coming, the skills tie (23 against 21, not a significant difference). They give you that level without writing anything for your project.
+- The cost: the agent checks its work, so each task takes longer and costs more, a median of $0.14–0.26 per task against $0.05–0.13, and up to 8 minutes against under 1 on the cut-session task.
 
-Where it did not: on these small cases, **harness-verification**, **harness-instructions**, **harness-repo-knowledge**, **harness-scope**, **harness-lifecycle** and **harness-observability** gave the same result as the model alone. **harness-environment** was changed after that round and not measured again.
+**How it got there.** Version 2.0.0, installed without the Skills section, passed 15 of 35 runs on the first seven trap tasks, against 8 with nothing and 27 for the six generic lines. The runs showed why: the agent loads a skill when it recognises the situation, and a trap is what it does not recognise. The Skills section fixed that (32 of 35). In 2.2, harness-environment and harness-e2e ship scripts that do their check in one command (`fresh-clone.mjs`, `run-real.mjs`), because in earlier versions the agent loaded harness-environment and still skipped the fresh install. One change made along the way, a shortcut in harness-environment's check, made it worse on a new task (0 of 5) and was removed.
 
-Not tested: Cursor, Codex, other models, large repos.
+Not tested: Cursor, Codex, other models, other languages.
 
 ## Add a check to a project (optional)
 

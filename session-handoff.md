@@ -2,11 +2,15 @@
 
 ## Current Objective
 
-- Goal: release 2.0.0 — rewritten skills (feat-007, feat-008) and the five CLI fixes in `docs/specs/` (feat-009 to feat-013)
-- Current status: merged in PR #19; version bumped to 2.0.0 for publishing
-- Branch / commit: `release/2.0.0`
+- Goal: release 2.2.0, the skills as measured on harness-bench (feat-014)
+- Current status: measured; the owner approved publishing on 2026-12-21. Merging to `master` publishes it.
+- Branch: `feat/bench-findings`
 
 ## Completed This Session
+
+- [x] feat-014: Skills section for the instruction file, `fresh-clone.mjs` and `run-real.mjs`, README "What was tested"
+
+## Completed in 2.0.0
 
 - [x] feat-007, feat-008: the 13 skills rewritten and tested with Claude Code
 - [x] feat-009: `validate` checks named commands and paths and the check command; `--run`
@@ -20,7 +24,7 @@
 | Check | Command | Result | Notes |
 |---|---|---|---|
 | Full pipeline | `./init.sh` | pass | lint, tests, install, create + validate --run, npm pack |
-| Tests | `node --test "test/*.test.mjs"` | pass | 51 tests, fixtures in `test/fixtures/` |
+| Tests | `node --test "test/*.test.mjs"` | pass | 54 tests, fixtures in `test/fixtures/` |
 | Validate this repo | `node scripts/validate-harness.mjs --target . --min-score 70` | pass | 100 |
 
 ## Decisions Made
@@ -42,4 +46,4 @@
 
 ## Recommended Next Step
 
-- After the publish workflow runs: check `npm view harness-skills version` says 2.0.0, and write a GitHub release telling users to run `npx harness-skills@latest update`
+- After the publish workflow runs: check `npm view harness-skills version` says 2.2.0, and that the GitHub release tells users to run `npx harness-skills@latest update` and add the Skills section

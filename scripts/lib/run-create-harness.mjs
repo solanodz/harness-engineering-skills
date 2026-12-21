@@ -1,7 +1,8 @@
-import { chmod, mkdir } from 'node:fs/promises';
+import { chmod, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   copyTemplate,
+  TEMPLATE_DIR,
   detectPackageManager,
   detectProject,
   exists,
@@ -43,6 +44,7 @@ export async function runCreateHarness(options = {}) {
     PRIMARY_VERIFICATION_COMMAND: './init.sh',
     VERIFICATION_COMMANDS: commands.map((command) => `- \`${command}\``).join('\n'),
     TRACKING_SECTION: tracking ? TRACKING_SECTION : '',
+    SKILLS_SECTION: await readFile(path.join(TEMPLATE_DIR, 'skills-pointer.md'), 'utf8'),
     DATE: localDate()
   };
 

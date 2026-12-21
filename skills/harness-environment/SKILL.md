@@ -1,16 +1,34 @@
 ---
 name: harness-environment
 description: >-
-  Makes a project run from a fresh clone. Use when installing or starting it
-  fails, when it works on one computer and not on another, or when a required
-  variable, version or service is missing or undocumented.
+  Makes a project run from a fresh clone. Use before the final reply on any
+  change that will be committed, even one that touched no dependency or setup:
+  its script installs a clean copy from the lockfile and starts it in one
+  command, because this folder can hold ignored files and installed packages
+  that a clone lacks. Also use when installing or starting fails, or when a
+  required variable, version or service is missing or undocumented.
 ---
 
 # Harness Environment
 
 The test is a fresh clone, not this folder, which already has everything installed.
 
-## Steps
+## After a change: check a fresh clone
+
+Do this even when your change did not touch dependencies or setup: what breaks a clone is often something that was already there.
+
+1. **Run the script that comes with this skill**, from the repo, with the documented start or build command and a URL of the feature you changed:
+
+   ```bash
+   node <this skill's folder>/scripts/fresh-clone.mjs --start "npm start" --url http://localhost:8080/the/changed/page
+   ```
+
+   It copies only what a clone gets (tracked and new unignored files), installs from the lockfile (`npm ci`, `pnpm`, `yarn`, `uv`, `pip -r`), starts the command there, requests the URL and stops it. Use `--expect "<text>"` to check the answer and `--install "<command>"` when the docs install another way. For a build or a CLI, leave out `--url`: the command must finish with exit code 0. Stop your own dev server first if it uses the same port.
+2. **Without the script** (no Node), do the same by hand: copy the files `git ls-files -co --exclude-standard` lists to a temporary folder, install from the lockfile as the docs say, start it and use the changed feature once. Never reuse this folder's installed dependencies: a package still installed here but no longer declared only shows up in a real install.
+3. **Put the result in your reply**: the command you ran and its last line (`FRESH CLONE: PASS` or `FAIL`).
+4. **If it fails, the fix is part of the change**: declare the missing dependency or remove its use, commit a safe default to a tracked config, or make the code create or skip what is missing, and write any new step in the README. `git status --short --ignored` lists what this folder has that a clone lacks. Delete the temporary folder afterwards.
+
+## Full setup
 
 1. **Find what it needs** by reading the code, not only the docs:
    - runtime version: manifest, version file, CI config;

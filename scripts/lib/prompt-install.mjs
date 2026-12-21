@@ -16,6 +16,11 @@ import {
   parseIdeList
 } from './install-skills.mjs';
 import { resolveInstallDestinations } from './ide-targets.mjs';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { TEMPLATE_DIR } from './harness-utils.mjs';
+
+const skillsPointer = () => readFileSync(path.join(TEMPLATE_DIR, 'skills-pointer.md'), 'utf8');
 
 export async function resolveInstallOptions(args, { version } = {}) {
   const available = await listAvailableSkills();
@@ -168,6 +173,10 @@ export function printInstallSuccess({ installs, selected, scope }) {
     console.log('');
   }
 
+  console.log(c.bold('  Add this to the project\'s AGENTS.md or CLAUDE.md, so agents check the skills on every task:'));
+  console.log('');
+  for (const line of skillsPointer().trimEnd().split('\n')) console.log(`    ${line}`);
+  console.log('');
   console.log(c.bold('  Next — open a project and ask as you normally would:'));
   console.log('');
   for (const install of installs) {
