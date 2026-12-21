@@ -45,3 +45,9 @@
 - Pointer + 2.1.0: 33/35 on the seven stage 1 traps; held-out 5/10 (observability carried over 5/5, environment regressed and was fixed in 7fe32ad, then 2/5).
 - Not done: publishing 2.1.0, pushing feat/bench-findings. Both wait for the owner's OK.
 - Open: harness-environment is loaded but its fresh install is still skipped in 3 of 5 stale-deps runs.
+
+## 2026-12-21: 2.2.0 measured
+
+- harness-environment and harness-e2e ship scripts (fresh-clone.mjs, run-real.mjs); the Skills section asks for the checks in the reply.
+- harness-bench stages 1e and 1f: /init CLAUDE.md alone 1/24, with 2.2 + Skills section 24/24 on four held-out tasks; tie with the targeted six-line CLAUDE.md. README "What was tested" has the numbers.
+- Not done: publishing 2.2.0 and pushing feat/bench-findings, both wait for the owner's OK.

@@ -65,34 +65,24 @@ Nothing is copied into your project unless you run `create` (below).
 
 ## What was tested
 
-Measured on a test bench (not public yet), using Claude Code with Claude Sonnet 5.5, in December 2026. Each task is a real open-source repo (Shields.io, Eleventy) with a planted trap of the kind these skills are for: a session cut in half, tests that use fakes, an edit to the wrong copy, a fresh clone that does not start, an error that is swallowed. The prompt never names a skill or the trap. A hidden check decides pass or fail. 5 runs per task and setup, in a new container each time.
+Measured on a test bench (not public yet), using Claude Code with Claude Sonnet 5.5, in December 2026. Each task is a real open-source repo (Shields.io, Eleventy) with a planted trap of the kind these skills are for: a session cut in half, an edit to the wrong copy, a fresh clone that does not start, an error that is swallowed. The prompt never names a skill or the trap, and a hidden check that runs the real program decides pass or fail. Every run is in a new container. The hypotheses were written down before each round.
 
-**Seven trap tasks, 35 runs per setup:**
-
-| Setup | Passed |
-|-------|--------|
-| Nothing | 8 of 35 |
-| Skills 2.0.0 installed | 15 of 35 |
-| A 6-line generic CLAUDE.md, no skills | 27 of 35 |
-| Skills 2.0.0 + the Skills section above | 32 of 35 |
-| Skills 2.1.0 installed, no section | 17 of 35 |
-| **Skills 2.1.0 + the Skills section** | **33 of 35** |
-
-Installed alone, the skills beat nothing but lost to the generic CLAUDE.md. Reading the runs showed why: the agent loads a skill when it recognises the situation, and a trap is exactly what it does not recognise. The Skills section, which makes the agent check the list at the start and before it says it is done, closed that gap. On two control tasks without a trap, every setup passed; the section made runs cost more (median $0.11 against $0.08 on the smaller one).
-
-**Two new trap tasks**, built after 2.1.0 was written, by agents that had not seen it, 10 runs per setup:
+**Final round: four trap tasks built after 2.2 was frozen, by agents that never saw the skills, 6 runs per task and setup.**
 
 | Setup | Passed |
 |-------|--------|
-| Nothing | 1 of 10 |
-| Skills 2.0.0 installed | 1 of 10 |
-| Generic CLAUDE.md | 6 of 10 |
-| Skills 2.1.0 + the Skills section | 5 of 10 |
+| The CLAUDE.md that Claude Code's `/init` writes for the repo | 1 of 24 |
+| **The same CLAUDE.md + these skills + the Skills section** | **24 of 24** |
+| Six generic lines written knowing the trap types, no skills | 21 of 24 |
+| These skills + the Skills section, no other CLAUDE.md | 23 of 24 |
 
-- **An error swallowed by a try/catch:** 2.1.0 passed 5 of 5, against 1 of 5 for 2.0.0. The new rule in harness-observability (after the fix, bad input must still report the error) carried over to a trap it was not written for.
-- **A dependency removed from package.json but still installed locally:** 2.1.0 passed 0 of 5. Its new quick check in harness-environment stopped when no git-ignored file looked used, so it never tried a real install. That check was replaced: it now always copies only tracked files, installs from the lockfile and starts the app. After the fix it passed 2 of 5 on that task; in the other 3 runs the agent loaded the skill and skipped the install. On the three fresh-clone tasks it passed 12 of 15, against 9 of 15 before the fix, which is not a significant difference. This fix was made after seeing the failure, so it is a fixed bug, not evidence that it generalises.
+- A normal CLAUDE.md (commands, architecture, conventions) does not protect against these traps. Adding the skills to it took the agent from 1 to 24 of 24 (p < 0.001).
+- Against six lines written by someone who already knew which traps were coming, the skills tie (23 against 21, not a significant difference). They give you that level without writing anything for your project.
+- The cost: the agent checks its work, so each task takes longer and costs more, a median of $0.14–0.26 per task against $0.05–0.13, and up to 8 minutes against under 1 on the cut-session task.
 
-Not tested: Cursor, Codex, other models.
+**How it got there.** Version 2.0.0, installed without the Skills section, passed 15 of 35 runs on the first seven trap tasks, against 8 with nothing and 27 for the six generic lines. The runs showed why: the agent loads a skill when it recognises the situation, and a trap is what it does not recognise. The Skills section fixed that (32 of 35). In 2.2, harness-environment and harness-e2e ship scripts that do their check in one command (`fresh-clone.mjs`, `run-real.mjs`), because in earlier versions the agent loaded harness-environment and still skipped the fresh install. One change made along the way, a shortcut in harness-environment's check, made it worse on a new task (0 of 5) and was removed.
+
+Not tested: Cursor, Codex, other models, other languages.
 
 ## Add a check to a project (optional)
 
