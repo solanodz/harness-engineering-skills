@@ -1,16 +1,25 @@
 ---
 name: harness-environment
 description: >-
-  Makes a project run from a fresh clone. Use when installing or starting it
-  fails, when it works on one computer and not on another, or when a required
-  variable, version or service is missing or undocumented.
+  Makes a project run from a fresh clone. Use before the final reply on any
+  change that will be committed, as a quick check that nothing the project runs
+  depends on files git ignores, which a fresh clone lacks. Also use when
+  installing or starting fails, when it works on one computer and not on
+  another, or when a required variable, version or service is missing or
+  undocumented.
 ---
 
 # Harness Environment
 
 The test is a fresh clone, not this folder, which already has everything installed.
 
-## Steps
+## After a change: quick check
+
+1. `git status --short --ignored` lists files this folder has and a clone will not. Check whether the app, its build or its tests read any of them (a local config, a generated file, a build output). If none do, stop here.
+2. If one does, copy the repo without ignored files to a temporary folder (`git ls-files -co --exclude-standard` lists what to copy), run the documented install and start or build commands there, and use the changed feature once.
+3. If it fails, the fix is part of the change: commit a safe default to a tracked config, or make the code create or skip what is missing, and write any new step in the README. Delete the folder afterwards.
+
+## Full setup
 
 1. **Find what it needs** by reading the code, not only the docs:
    - runtime version: manifest, version file, CI config;

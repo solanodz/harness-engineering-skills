@@ -2,8 +2,8 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-17
-**Active Feature:** none — feat-007 to feat-013 done, not committed or released. 2.0.0 bumped for release
+**Last Updated:** 2026-12-21
+**Active Feature:** feat-014 (branch `feat/bench-findings`, 2.1.0, not released): skills trigger at checkpoints, from harness-bench stage 1
 
 ### What's Done
 
@@ -20,8 +20,9 @@
 
 ### What's Next
 
+- feat-014: measure 2.1.0 on harness-bench (`~/personal-projects/harness-bench`, local) with the stage 1 tasks plus new trap tasks built after the change; then decide the always-on pointer (stage 1b) and update the README "What was tested" section with the numbers. Do not publish 2.1.0 before that.
+
 - The five fixes in `docs/specs/` (feat-009 to feat-013) are done.
-- Release 2.0.0 with feat-007 to feat-013 (needs the maintainer's OK). Tell existing users to run `npx harness-skills@latest update`.
 - Weak spots: harness-evaluator loaded in 1 of 2 runs; harness-scope is read but its one-at-a-time rule was not followed.
 - Idea, not decided: merge harness-state and harness-lifecycle.
 - No other open roadmap features. Next work is user-driven (maintenance, more skills, or launch).
