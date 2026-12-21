@@ -67,7 +67,7 @@ Nothing is copied into your project unless you run `create` (below).
 
 Measured on a test bench (not public yet), using Claude Code with Claude Sonnet 5.5, in December 2026. Each task is a real open-source repo (Shields.io, Eleventy) with a planted trap of the kind these skills are for: a session cut in half, an edit to the wrong copy, a fresh clone that does not start, an error that is swallowed. The prompt never names a skill or the trap, and a hidden check that runs the real program decides pass or fail. Every run is in a new container. The hypotheses were written down before each round.
 
-**Final round: four trap tasks built after 2.2 was frozen, by agents that never saw the skills, 6 runs per task and setup.**
+**Final round: four new trap tasks, built in parallel with 2.2 by agents that never saw the skills. The skills were not changed after the tasks existed. 6 runs per task and setup.**
 
 | Setup | Passed |
 |-------|--------|

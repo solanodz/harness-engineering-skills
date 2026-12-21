@@ -50,4 +50,4 @@
 
 - harness-environment and harness-e2e ship scripts (fresh-clone.mjs, run-real.mjs); the Skills section asks for the checks in the reply.
 - harness-bench stages 1e and 1f: /init CLAUDE.md alone 1/24, with 2.2 + Skills section 24/24 on four held-out tasks; tie with the targeted six-line CLAUDE.md. README "What was tested" has the numbers.
-- Not done: publishing 2.2.0 and pushing feat/bench-findings, both wait for the owner's OK.
+- The owner approved publishing 2.2.0. Merging feat/bench-findings to master publishes it.
