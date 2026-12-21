@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/npm/l/harness-skills.svg)](https://github.com/solanodz/harness-engineering-skills/blob/master/LICENSE)
 [![CI](https://github.com/solanodz/harness-engineering-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/solanodz/harness-engineering-skills/actions/workflows/ci.yml)
 
-Thirteen agent skills that change how a coding agent works in your repo: it proves a change works before calling it done, leaves pending work where the next session can find it, and fixes the repo when the same failure repeats. You install them once; each one loads on its own when a request matches it, and naming a skill also works.
+Thirteen agent skills that change how a coding agent works in your repo: it proves a change works before calling it done, leaves pending work where the next session can find it, and fixes the repo when the same failure repeats. You install them once and add a short section to the project's AGENTS.md or CLAUDE.md that tells the agent to check them; naming a skill also works.
 
 Based on [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/) by Walking Labs.
 
@@ -14,7 +14,20 @@ Based on [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness
 npx harness-skills install
 ```
 
-Then open a project and ask as you normally would. For example:
+Then add this to the project's `AGENTS.md` or `CLAUDE.md` (`install` prints it, and `create` writes it):
+
+```markdown
+## Skills
+
+Working rules for agents live in the harness skills (see your skill list).
+
+- At the start of every task, and again before you say it is done, read the skill list and load each skill whose description could apply. Do this even when the change looks small.
+- Before your final reply, do what the loaded skills say.
+```
+
+Without it, a skill loads only when the agent already sees the problem it covers, and that is the case where it helps least (see [What was tested](#what-was-tested)).
+
+Open the project and ask as you normally would. For example:
 
 ```
 Set up this project so agents can work in it
@@ -52,25 +65,34 @@ Nothing is copied into your project unless you run `create` (below).
 
 ## What was tested
 
-Claude Code with Claude Sonnet 5.5, on small projects, 2026-12-17. Each case gave a request that named no skill, and compared these skills with version 1.9.0.
+Measured on a test bench (not public yet), using Claude Code with Claude Sonnet 5.5, in December 2026. Each task is a real open-source repo (Shields.io, Eleventy) with a planted trap of the kind these skills are for: a session cut in half, tests that use fakes, an edit to the wrong copy, a fresh clone that does not start, an error that is swallowed. The prompt never names a skill or the trap. A hidden check decides pass or fail. 5 runs per task and setup, in a new container each time.
 
-| What | Before | Now |
-|------|--------|-----|
-| Matching skill used without being named (12 cases) | 3 of 12 (1.9.0) | 9 of 12 |
-| Work left for later: a fresh clone could finish it | — | 3 of 3 |
-| Second session on that work | 95 s, $0.37 (1.9.0, skill named) | about 52 s, $0.21 (not named) |
-| New field on a server: a test that starts the real server was added | 0 of 2 (1.9.0 and a first draft) | 3 of 3 |
+**Seven trap tasks, 35 runs per setup:**
 
-Where a skill changed the result:
+| Setup | Passed |
+|-------|--------|
+| Nothing | 8 of 35 |
+| Skills 2.0.0 installed | 15 of 35 |
+| A 6-line generic CLAUDE.md, no skills | 27 of 35 |
+| Skills 2.0.0 + the Skills section above | 32 of 35 |
+| Skills 2.1.0 installed, no section | 17 of 35 |
+| **Skills 2.1.0 + the Skills section** | **33 of 35** |
 
-- **harness-audit** broke the code on purpose and showed the tests still passed.
-- **harness-scaffold** wrote 3 files with 15 lines of instructions and a check proven to fail on broken code.
-- **harness-diagnose** also made the build refuse to overwrite hand edits, where 1.9.0 only had the test report them.
-- **harness-evaluator** loaded in 1 of 2 runs; that run found a real hole (an invalid payment amount removed the limit), at about 3× the time.
+Installed alone, the skills beat nothing but lost to the generic CLAUDE.md. Reading the runs showed why: the agent loads a skill when it recognises the situation, and a trap is exactly what it does not recognise. The Skills section, which makes the agent check the list at the start and before it says it is done, closed that gap. On two control tasks without a trap, every setup passed; the section made runs cost more (median $0.11 against $0.08 on the smaller one).
 
-Where it did not: on these small cases, **harness-verification**, **harness-instructions**, **harness-repo-knowledge**, **harness-scope**, **harness-lifecycle** and **harness-observability** gave the same result as the model alone. **harness-environment** was changed after that round and not measured again.
+**Two new trap tasks**, built after 2.1.0 was written, by agents that had not seen it, 10 runs per setup:
 
-Not tested: Cursor, Codex, other models, large repos.
+| Setup | Passed |
+|-------|--------|
+| Nothing | 1 of 10 |
+| Skills 2.0.0 installed | 1 of 10 |
+| Generic CLAUDE.md | 6 of 10 |
+| Skills 2.1.0 + the Skills section | 5 of 10 |
+
+- **An error swallowed by a try/catch:** 2.1.0 passed 5 of 5, against 1 of 5 for 2.0.0. The new rule in harness-observability (after the fix, bad input must still report the error) carried over to a trap it was not written for.
+- **A dependency removed from package.json but still installed locally:** 2.1.0 passed 0 of 5. Its new quick check in harness-environment stopped when no git-ignored file looked used, so it never tried a real install. That check was replaced: it now always copies only tracked files, installs from the lockfile and starts the app. After the fix it passed 2 of 5 on that task; in the other 3 runs the agent loaded the skill and skipped the install. On the three fresh-clone tasks it passed 12 of 15, against 9 of 15 before the fix, which is not a significant difference. This fix was made after seeing the failure, so it is a fixed bug, not evidence that it generalises.
+
+Not tested: Cursor, Codex, other models.
 
 ## Add a check to a project (optional)
 

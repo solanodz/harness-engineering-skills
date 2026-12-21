@@ -38,3 +38,10 @@
 ## Evidence of Completion
 
 - [x] `./init.sh` — 51 tests pass, validate 100/100, npm pack 34 files
+
+## 2026-12-21: 2.1.0 measured (feat-014)
+
+- harness-bench stages 1c and 1d done; numbers are in README "What was tested".
+- Pointer + 2.1.0: 33/35 on the seven stage 1 traps; held-out 5/10 (observability carried over 5/5, environment regressed and was fixed in 7fe32ad, then 2/5).
+- Not done: publishing 2.1.0, pushing feat/bench-findings. Both wait for the owner's OK.
+- Open: harness-environment is loaded but its fresh install is still skipped in 3 of 5 stale-deps runs.
