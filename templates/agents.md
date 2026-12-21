@@ -7,4 +7,5 @@ Run `{{PRIMARY_VERIFICATION_COMMAND}}` before saying a change is done. It runs:
 {{VERIFICATION_COMMANDS}}
 
 If it fails, fix the cause, or report what still fails.
-{{TRACKING_SECTION}}
+
+{{SKILLS_SECTION}}{{TRACKING_SECTION}}

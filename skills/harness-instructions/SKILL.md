@@ -18,6 +18,16 @@ Keep a line only if an agent would get something wrong without it and could not 
 - **Rules the code does not show**: "prices are in cents", "never edit `dist/`, it is generated".
 - **Traps**: what looks right and is not, and what to do instead.
 - **Pointers**: which document to read, and when.
+- **The skills section**, if harness skills are installed. Keep it word for word, even when trimming: without it agents load a skill only when they recognise the problem it covers.
+
+  ```markdown
+  ## Skills
+
+  Working rules for agents live in the harness skills (see your skill list).
+
+  - At the start of every task, and again before you say it is done, read the skill list and load each skill whose description could apply. Do this even when the change looks small.
+  - Before your final reply, do what the loaded skills say.
+  ```
 
 Leave out the folder tree, the list of dependencies, general advice such as "write clean code", and project history.
 

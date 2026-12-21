@@ -16,8 +16,19 @@ Set up the least that lets an agent start, check its work and stop safely. Empty
 2. **One check command.** It runs everything that can fail: tests, plus lint, types and build if the project has them. Reuse the existing one. If there are no tests, add one for the main behavior, so the command checks something real.
 3. **Prove the check.** Break the code on purpose, see the command fail, then restore it.
 4. **Short `AGENTS.md`**: what the project is, the check command, and the rules and traps the code does not show. Follow `harness-instructions` if it is available. If the user works with Claude Code, add a `CLAUDE.md` with the single line `@AGENTS.md`.
-5. **Setup from a fresh clone.** If it takes more than installing dependencies, write the steps in the README and check them (`harness-environment`).
-6. **Pending work.** Only if there is some, write it in `progress.md` (`harness-state`).
+5. **Skills section.** If harness skills are installed, end `AGENTS.md` with this section, word for word. Without it agents load a skill only when they recognise the problem it covers, which is often too late:
+
+   ```markdown
+   ## Skills
+
+   Working rules for agents live in the harness skills (see your skill list).
+
+   - At the start of every task, and again before you say it is done, read the skill list and load each skill whose description could apply. Do this even when the change looks small.
+   - Before your final reply, do what the loaded skills say.
+   ```
+
+6. **Setup from a fresh clone.** If it takes more than installing dependencies, write the steps in the README and check them (`harness-environment`).
+7. **Pending work.** Only if there is some, write it in `progress.md` (`harness-state`).
 
 ## Starting point from the CLI
 
