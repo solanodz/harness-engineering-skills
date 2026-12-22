@@ -315,6 +315,23 @@
         "harness-bench rerun of stage 1 tasks on 2.1.0, plus new trap tasks built after this change"
       ],
       "evidence": []
+    },
+    {
+      "id": "feat-015",
+      "name": "install adds the Skills section",
+      "description": "install asks to add the Skills section (or takes --section) to the instruction file each tool reads: once per file, following a CLAUDE.md that imports or links AGENTS.md, and AGENTS.override.md for Codex. update brings an earlier text to the current one, status reports it, uninstall removes it when no installed skill needs it. A section the user edited is kept. --yes alone writes no instruction file.",
+      "dependencies": [
+        "feat-014"
+      ],
+      "status": "done",
+      "verification": [
+        "./init.sh",
+        "node --test test/section.test.mjs"
+      ],
+      "evidence": [
+        "test/section.test.mjs: 13 tests",
+        "interactive install of the packed 2.3.0 in a pseudo-terminal: yes, no, Enter, --no-section"
+      ]
     }
   ]
 }
