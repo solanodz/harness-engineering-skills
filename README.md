@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/npm/l/harness-skills.svg)](https://github.com/solanodz/harness-engineering-skills/blob/master/LICENSE)
 [![CI](https://github.com/solanodz/harness-engineering-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/solanodz/harness-engineering-skills/actions/workflows/ci.yml)
 
-Thirteen agent skills that change how a coding agent works in your repo: it proves a change works before calling it done, leaves pending work where the next session can find it, and fixes the repo when the same failure repeats. You install them once and add a short section to the project's AGENTS.md or CLAUDE.md that tells the agent to check them; naming a skill also works.
+Thirteen agent skills that change how a coding agent works in your repo: it proves a change works before calling it done, leaves pending work where the next session can find it, and fixes the repo when the same failure repeats. You install them once, and `install` offers to add a short section to your AGENTS.md or CLAUDE.md that tells the agent to check them; naming a skill also works.
 
 Based on [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/) by Walking Labs.
 
@@ -14,7 +14,7 @@ Based on [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness
 npx harness-skills install
 ```
 
-Then add this to the project's `AGENTS.md` or `CLAUDE.md` (`install` prints it, and `create` writes it):
+Say yes when it asks to add this section to your instruction file. Without prompts, use `npx harness-skills install --yes --section`:
 
 ```markdown
 ## Skills
@@ -41,7 +41,17 @@ Skills are installed for **Cursor**, **Claude Code** and **Codex** by default (s
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
 | Codex | `~/.codex/skills/` | `.agents/skills/` |
 
-Nothing is copied into your project unless you run `create` (below).
+The section goes in the file each tool reads, once, and the rest of the file is not touched:
+
+| Tool | All projects | This repo only (`--project`) |
+|------|--------------|------------------------------|
+| Claude Code | `~/.claude/CLAUDE.md` | `CLAUDE.md`, or `AGENTS.md` if `CLAUDE.md` imports it or does not exist |
+| Codex | `~/.codex/AGENTS.md` | `AGENTS.md` |
+| Cursor | no file: add it to the rules in its settings | `AGENTS.md` |
+
+`update` brings it to the current text, `status` says where it is missing, and `uninstall` removes it. A section you edited is kept.
+
+Nothing is written to your project unless you install with `--project` or run `create` (below).
 
 ## When you ask for… → the skill that loads
 

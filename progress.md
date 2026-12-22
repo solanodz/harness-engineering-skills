@@ -51,3 +51,9 @@
 - harness-environment and harness-e2e ship scripts (fresh-clone.mjs, run-real.mjs); the Skills section asks for the checks in the reply.
 - harness-bench stages 1e and 1f: /init CLAUDE.md alone 1/24, with 2.2 + Skills section 24/24 on four held-out tasks; tie with the targeted six-line CLAUDE.md. README "What was tested" has the numbers.
 - The owner approved publishing 2.2.0. Merging feat/bench-findings to master publishes it.
+
+## 2026-12-21: 2.3.0, install adds the Skills section (feat-015)
+
+- Module: scripts/lib/skills-section.mjs. When templates/skills-pointer.md changes, add the old text to EARLIER_SECTIONS there, or update will treat it as edited by the user.
+- Not handled: a CLAUDE.md in a folder above the project also makes Claude Code skip AGENTS.md.
+- Not done: publishing 2.3.0 waits for the owner's OK. Next: 2.4, speed (stop full test suites from running several times per task).

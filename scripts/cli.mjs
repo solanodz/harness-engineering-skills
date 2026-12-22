@@ -2,14 +2,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installSkills, listAvailableSkills, skillsStatus, updateSkills } from './lib/install-skills.mjs';
+import { installSkills, listAvailableSkills, parseIdeList, skillsStatus, updateSkills } from './lib/install-skills.mjs';
 import { printCreateHarnessResult, runCreateHarness } from './lib/run-create-harness.mjs';
 import { printValidateHarnessResult, runValidateHarness } from './lib/run-validate-harness.mjs';
 import { parseArgs } from './lib/harness-utils.mjs';
 import { c, isInteractive, printBanner, promptConfirm } from './lib/cli-ui.mjs';
 import { getSkillMeta } from './lib/skill-catalog.mjs';
-import { countOlder, printInstallSuccess, resolveInstallOptions } from './lib/prompt-install.mjs';
+import { countOlder, displayPath, installSections, printInstallSuccess, resolveInstallOptions } from './lib/prompt-install.mjs';
 import { printUninstallSuccess, resolveUninstallOptions } from './lib/prompt-uninstall.mjs';
+import { idesWithSkills, removeUnusedSections, sectionTargets, updateSection } from './lib/skills-section.mjs';
 import { uninstallSkills } from './lib/uninstall-skills.mjs';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,7 +41,7 @@ Commands:
 Install:
   harness-skills install [--global|--project] [--ide cursor,claude,codex|all]
                          [--dest DIR] [--skills name,name] [--force]
-                         [--yes] [--no-interactive]
+                         [--section|--no-section] [--yes] [--no-interactive]
 
   --global           Install to each tool's global skills folder (default scope)
   --project          Install to this repo (.cursor, .claude, .agents/skills)
@@ -49,7 +50,12 @@ Install:
   --skills           Comma-separated skill names (skips interactive picker)
   --force            Overwrite existing skill directories (without it, installed
                      skills are kept: use update to bring them to this version)
-  --yes, -y          Install all skills without prompts
+  --section          Add the Skills section, which tells agents to check the skills
+                     on every task, to the instruction file each tool reads
+                     (with --project, this repo's CLAUDE.md or AGENTS.md)
+  --no-section       Do not ask about it
+  --yes, -y          Install all skills without prompts. Adds no section
+                     unless --section is given
   --no-interactive   Same as --yes (for CI)
 
 Update:
@@ -58,18 +64,21 @@ Update:
 
   Replaces only skills that are installed and older. A skill edited after it
   was installed is kept unless --force. Skills not installed are not added.
+  The Skills section is updated the same way where it is already present.
 
 Status:
   harness-skills status [--global|--project] [--ide ...] [--dest DIR] [--json]
 
   Each skill: up to date, older, edited locally, or not installed.
+  Also says whether each tool's instruction file has the Skills section.
 
 Uninstall:
   harness-skills uninstall [--global|--project] [--ide cursor,claude,codex|all]
                            [--dest DIR] [--skills name,name] [--yes]
 
   Removes only skills from this package catalog (harness-*). Other skills in the
-  same folder are left untouched.
+  same folder are left untouched. The Skills section is removed too, once no
+  installed skill needs it.
 
 IDE install paths (default --ide all):
   Cursor       ~/.cursor/skills/ or .cursor/skills/
@@ -142,7 +151,7 @@ async function runInstall(args) {
     force: installOptions.force,
     cwd: process.cwd()
   });
-  printInstallSuccess(result);
+  printInstallSuccess(result, await installSections(installOptions));
 
   const older = countOlder(result.installs);
   if (older > 0 && installOptions.interactive && isInteractive()
@@ -187,12 +196,32 @@ function printUpdate({ version, updates }) {
   console.log(`  ${updated} updated to ${version}.${keptText}`);
 }
 
+// Only the files of tools that have skills installed.
+async function installedSections({ ide, project, cwd, dest }) {
+  const ides = dest ? [] : await idesWithSkills({ ides: parseIdeList(ide), project, cwd });
+  return sectionTargets({ ides, project, cwd, dest });
+}
+
 async function runUpdate(args) {
-  printUpdate(await updateSkills({ ...scopeOptions(args), force: Boolean(args.force) }));
+  const options = scopeOptions(args);
+  const force = Boolean(args.force);
+  printUpdate(await updateSkills({ ...options, force }));
+
+  const { targets } = await installedSections(options);
+  for (const { file, state } of targets) {
+    if (state === 'not found') {
+      console.log(`  No Skills section in ${displayPath(file)}. To add it: npx harness-skills install --section${options.project ? ' --project' : ''}`);
+    } else {
+      console.log(`  Skills section in ${displayPath(file)}: ${await updateSection(file, { force })}`);
+    }
+  }
 }
 
 async function runStatus(args) {
-  const status = await skillsStatus(scopeOptions(args));
+  const options = scopeOptions(args);
+  const status = await skillsStatus(options);
+  const { targets } = await installedSections(options);
+  status.sections = targets.map(({ file, ides, state }) => ({ file, ides, state }));
   if (args.json) {
     console.log(JSON.stringify(status, null, 2));
     return;
@@ -206,6 +235,12 @@ async function runStatus(args) {
       console.log(`    ${item.skill.padEnd(24)} ${item.state}${version}`);
     }
     console.log('');
+  }
+  for (const section of status.sections) {
+    console.log(`  Skills section in ${displayPath(section.file)}: ${section.state}`);
+  }
+  if (!options.project && status.sections.some((section) => section.state === 'not found')) {
+    console.log(c.dim('  A project can also have it in its own AGENTS.md or CLAUDE.md: status --project.'));
   }
 }
 
@@ -222,7 +257,11 @@ async function runUninstall(args) {
     skills: uninstallOptions.skills,
     cwd: process.cwd()
   });
-  printUninstallSuccess(result);
+  printUninstallSuccess(result, await removeUnusedSections({
+    ides: result.ides,
+    project: uninstallOptions.project,
+    dest: uninstallOptions.dest
+  }));
 }
 
 async function runCreate(args) {

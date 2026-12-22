@@ -365,7 +365,8 @@ export async function promptConfirm({ message, initial = true }) {
         return;
       }
 
-      const lower = key.toLowerCase();
+      // Typed fast, "n" and Enter can arrive together.
+      const lower = key[0].toLowerCase();
       if (lower === 'y') {
         cleanupRawMode(onData);
         stdout.write(`\x1b[?25h${c.green('yes')}\n`);

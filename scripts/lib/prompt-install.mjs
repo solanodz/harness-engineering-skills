@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import {
   c,
   printBanner,
@@ -16,11 +18,7 @@ import {
   parseIdeList
 } from './install-skills.mjs';
 import { resolveInstallDestinations } from './ide-targets.mjs';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { TEMPLATE_DIR } from './harness-utils.mjs';
-
-const skillsPointer = () => readFileSync(path.join(TEMPLATE_DIR, 'skills-pointer.md'), 'utf8');
+import { SECTION, SECTION_STATES, addSection, sectionTargets } from './skills-section.mjs';
 
 export async function resolveInstallOptions(args, { version } = {}) {
   const available = await listAvailableSkills();
@@ -49,6 +47,7 @@ export async function resolveInstallOptions(args, { version } = {}) {
       ides,
       skills: args.skills ? String(args.skills) : available.join(','),
       force: Boolean(args.force),
+      section: Boolean(args.section) && !args.noSection,
       interactive: false
     };
   }
@@ -109,6 +108,9 @@ export async function resolveInstallOptions(args, { version } = {}) {
     ? args.dest
     : destinations.map((item) => `${item.label}: ${item.path}`).join(' · ');
 
+  // Before the last question: an Enter typed after "y" there must not answer this one.
+  const section = !args.noSection && (Boolean(args.section) || await confirmSection({ ides, project, dest: args.dest }));
+
   const confirmed = await promptConfirm({
     message: `Install ${selectedSkills.length} skill(s) for ${destinations.length} target(s)?`,
     initial: true
@@ -128,15 +130,75 @@ export async function resolveInstallOptions(args, { version } = {}) {
     ides,
     skills: selectedSkills.join(','),
     force: Boolean(args.force),
+    section,
     interactive: true
   };
+}
+
+async function confirmSection({ ides, project, dest }) {
+  const { targets } = await sectionTargets({ ides, project, dest });
+  const missing = targets.filter((target) => target.state === SECTION_STATES.missing);
+  if (missing.length === 0) return false;
+  const files = missing.map((target) => displayPath(target.file)).join(' and ');
+  return promptConfirm({
+    message: `Add a short Skills section to ${files}? Agents use the skills far less without it${project ? '' : ' (applies to all your projects)'}.`,
+    initial: true
+  });
+}
+
+export function displayPath(file, cwd = process.cwd()) {
+  const relative = path.relative(cwd, file);
+  if (relative && !relative.startsWith('..')) return relative;
+  const home = os.homedir();
+  return file.startsWith(home + path.sep) ? `~${file.slice(home.length)}` : file;
+}
+
+/** Adds the section where asked, and says what is in each file. `print` is true when some tool still needs it by hand. */
+export async function installSections({ ides, project, dest, section, cwd = process.cwd() }) {
+  const { targets, withoutFile } = await sectionTargets({ ides, project, dest, cwd });
+  const results = [];
+  for (const target of targets) {
+    try {
+      results.push({ file: target.file, status: section ? await addSection(target.file) : target.state });
+    } catch (error) {
+      results.push({ file: target.file, status: SECTION_STATES.missing, error: error.message });
+    }
+  }
+  return { results, withoutFile, print: withoutFile.length > 0 || results.some((r) => r.status === SECTION_STATES.missing) };
+}
+
+function printSections({ results, withoutFile, print }) {
+  const present = results.filter((result) => result.status !== SECTION_STATES.missing);
+  for (const { file, status } of present) {
+    console.log(status === 'added'
+      ? `  ${c.green('✓')} Skills section added to ${displayPath(file)}`
+      : `  ${c.green('✓')} Skills section in ${displayPath(file)}: ${status}`);
+  }
+  if (present.length > 0) console.log('');
+  if (!print) return;
+
+  const missing = results.filter((result) => result.status === SECTION_STATES.missing);
+  for (const { file, error } of missing.filter((result) => result.error)) {
+    console.log(c.yellow(`  Could not write ${displayPath(file)}: ${error}`));
+  }
+  const where = missing.length > 0 || withoutFile.includes('Custom')
+    ? 'the project\'s AGENTS.md or CLAUDE.md'
+    : `${withoutFile.join(' and ')}: the project's AGENTS.md, or the rules in its settings`;
+  console.log(c.bold(`  Add this to ${where}, so agents check the skills on every task:`));
+  console.log('');
+  for (const line of SECTION.split('\n')) console.log(`    ${line}`);
+  console.log('');
+  if (missing.length > 0) {
+    console.log(c.dim(`  Or let install add it to ${missing.map((result) => displayPath(result.file)).join(' and ')}: run it again with --section.`));
+    console.log('');
+  }
 }
 
 export function countOlder(installs) {
   return installs.reduce((sum, install) => sum + install.results.filter((result) => result.state === 'older').length, 0);
 }
 
-export function printInstallSuccess({ installs, selected, scope }) {
+export function printInstallSuccess({ installs, selected, scope }, sections) {
   const total = selected.length * installs.length;
   const current = installs.reduce(
     (sum, install) => sum + install.results.filter((result) => result.state === 'up to date').length,
@@ -173,10 +235,7 @@ export function printInstallSuccess({ installs, selected, scope }) {
     console.log('');
   }
 
-  console.log(c.bold('  Add this to the project\'s AGENTS.md or CLAUDE.md, so agents check the skills on every task:'));
-  console.log('');
-  for (const line of skillsPointer().trimEnd().split('\n')) console.log(`    ${line}`);
-  console.log('');
+  printSections(sections);
   console.log(c.bold('  Next — open a project and ask as you normally would:'));
   console.log('');
   for (const install of installs) {

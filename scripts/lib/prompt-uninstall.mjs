@@ -9,6 +9,7 @@ import {
 import { formatSkillOption } from './skill-catalog.mjs';
 import { IDE_IDS, IDE_TARGETS, listAvailableSkills, parseIdeList } from './install-skills.mjs';
 import { resolveInstallDestinations } from './ide-targets.mjs';
+import { displayPath } from './prompt-install.mjs';
 import { listInstalledCatalogSkills } from './uninstall-skills.mjs';
 
 export async function resolveUninstallOptions(args, { version } = {}) {
@@ -128,7 +129,7 @@ export async function resolveUninstallOptions(args, { version } = {}) {
   };
 }
 
-export function printUninstallSuccess({ uninstalls, selected, scope }) {
+export function printUninstallSuccess({ uninstalls, selected, scope }, sections = []) {
   const totalRemoved = uninstalls.reduce(
     (sum, item) => sum + item.results.filter((result) => result.status === 'removed').length,
     0
@@ -155,6 +156,11 @@ export function printUninstallSuccess({ uninstalls, selected, scope }) {
     }
     console.log('');
   }
+
+  for (const { file, status } of sections) {
+    console.log(`  Skills section in ${displayPath(file)}: ${status}`);
+  }
+  if (sections.length > 0) console.log('');
 
   console.log(c.dim(`  Re-install anytime: npx harness-skills install`));
   console.log('');

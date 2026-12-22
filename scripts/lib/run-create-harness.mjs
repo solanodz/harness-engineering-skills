@@ -10,6 +10,7 @@ import {
   verificationCommands,
   writeText
 } from './harness-utils.mjs';
+import { sectionTargets } from './skills-section.mjs';
 
 export const NO_CHECK_COMMAND = 'No check command found. Add a test, or pass --commands "your command".';
 
@@ -65,7 +66,14 @@ export async function runCreateHarness(options = {}) {
     results.push(await copyTemplate('progress.md', path.join(target, 'progress.md'), replacements, { force }));
   }
 
-  return { target, project, commands, results };
+  return { target, project, commands, results, claudeSkips: await claudeSkipsAgentsFile(target, agentFile) };
+}
+
+// With a CLAUDE.md that does not import it, Claude Code does not read AGENTS.md.
+async function claudeSkipsAgentsFile(target, agentFile) {
+  if (agentFile !== 'AGENTS.md') return false;
+  const { targets: [claude] } = await sectionTargets({ ides: ['claude'], project: true, cwd: target });
+  return path.basename(claude.file) === 'CLAUDE.md';
 }
 
 // The person's own calendar date, not UTC: in the evening in the Americas UTC is already tomorrow.
@@ -74,7 +82,7 @@ function localDate(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export function printCreateHarnessResult({ target, project, commands, results }) {
+export function printCreateHarnessResult({ target, project, commands, results, claudeSkips }) {
   console.log(`Created harness for ${target}`);
   console.log(`Detected stack: ${project.stack}`);
   console.log('Check command (./init.sh) runs:');
@@ -84,6 +92,10 @@ export function printCreateHarnessResult({ target, project, commands, results })
   console.log('');
   for (const result of results) {
     console.log(`${result.status.toUpperCase()} ${path.relative(target, result.path)}${result.reason ? ` (${result.reason})` : ''}`);
+  }
+  if (claudeSkips) {
+    console.log('');
+    console.log('This project has a CLAUDE.md, so Claude Code does not read AGENTS.md. Add this line to CLAUDE.md: @AGENTS.md');
   }
   console.log('');
   console.log('Next: break something on purpose and run ./init.sh. It should fail.');
